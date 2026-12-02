@@ -1,5 +1,5 @@
 /* Offline shell for رقم واحد. CSS/JS/HTML: network first. Images/fonts: cache first. */
-const CACHE = 'rw-shell-v3';
+const CACHE = 'rw-shell-v4';
 const SHELL = [
   './',
   './index.html',

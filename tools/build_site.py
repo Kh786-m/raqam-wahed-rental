@@ -20,6 +20,10 @@ ADDR_EN = "30th Street, Al-Faisaliyyah Al-Janubiyah, Tabuk 47911, Saudi Arabia"
 DISTRICT_AR, DISTRICT_EN = "الفيصلية الجنوبية", "Al-Faisaliyyah Al-Janubiyah"
 PLUS = "9HVG+44"
 RATING, REVIEW_N = "4.4", 45
+# From Khaled's ZATCA VAT certificate (do not upload the certificate; do not use the Riyadh registered address).
+LEGAL_NAME = "شركة رقم واحد للمقاولات"
+CR_NO = "1009099827"
+VAT_NO = "312528871700003"
 # Full weekly hours were not visible in the limited Maps view; only current status was shown.
 # Do not invent a weekly table.
 
@@ -52,8 +56,9 @@ UI = {
     step2="أضف التوصيل للموقع (+100 ر.س للطلب) أو مشغّل المعدة (+50% من قيمة الإيجار) إن احتجت.",
     step3="اضغط «اطلب عبر واتساب» وتصلنا رسالة جاهزة بالتفاصيل، ونؤكد معك السعر والتوفّر.",
     notePrices="الأسعار المعروضة للإيجار اليومي وتقديرية، ويتم تأكيدها عند التواصل. المعدات المصنّفة «معدة + عامل» سعرها حسب الطلب.",
-    vat="هل الأسعار شاملة ضريبة القيمة المضافة؟ — بانتظار تأكيد صاحب النشاط.",
+    vat="الأسعار غير شاملة ضريبة القيمة المضافة 15٪",
     later="يُضاف لاحقاً",
+    legal="الاسم النظامي",
     contact="تواصل معنا", contactLead="رقم واحد لتأجير المعدات — تبوك، المملكة العربية السعودية",
     city="المدينة", cityVal="تبوك، المملكة العربية السعودية",
     district="الحي / العنوان", hours="ساعات العمل", hoursVal="تُعرض ساعات العمل وتحديثاتها على صفحة خرائط Google.",
@@ -77,6 +82,9 @@ UI = {
     mapsHoursLink="فتح ساعات العمل على الخرائط",
     langSelf="العربية", langOther="English",
     footerAbout="من نحن", footerTerms="الشروط والأحكام", footerPrivacy="سياسة الخصوصية",
+    footerCredits="مصادر الصور",
+    creditsTitle="مصادر الصور | رقم واحد لتأجير المعدات",
+    creditsDesc="مؤلف ورخصة ومصدر كل صورة معدات مستخدمة في موقع رقم واحد.",
 ),
 "en": dict(lang="en", dir="ltr", locale="en_SA",
     brand="Raqam Wahed", brandSub="Equipment Rental", brandFull="Raqam Wahed Equipment Rental",
@@ -97,8 +105,9 @@ UI = {
     step2="Add site delivery (+100 SAR per order) or an equipment operator (+50% of the rental) if you need them.",
     step3="Tap “Order via WhatsApp” to send us a ready message with the details; we will confirm price and availability.",
     notePrices="Daily prices shown are estimates and are confirmed when we speak. Items listed as “equipment + operator” are priced on request.",
-    vat="Are prices inclusive of VAT? — awaiting confirmation from the business owner.",
+    vat="Prices exclude 15% VAT",
     later="To be added later",
+    legal="Legal name",
     contact="Contact us", contactLead="Raqam Wahed Equipment Rental — Tabuk, Saudi Arabia",
     city="City", cityVal="Tabuk, Saudi Arabia",
     district="District / address", hours="Working hours", hoursVal="Opening hours and any updates are shown on the Google Maps listing.",
@@ -122,6 +131,9 @@ UI = {
     mapsHoursLink="Open hours on Google Maps",
     langSelf="English", langOther="العربية",
     footerAbout="About", footerTerms="Terms", footerPrivacy="Privacy policy",
+    footerCredits="Image credits",
+    creditsTitle="Image credits | Raqam Wahed Equipment Rental",
+    creditsDesc="Author, license and source for each equipment photo used on the Raqam Wahed site.",
 )}
 
 def alt_url(lang, kind, slug=None):
@@ -251,19 +263,19 @@ def footer(ui, depth):
     p=prefix(depth)
     if ui["lang"]=="ar":
         if depth==0:
-            a,t,pr = "about.html","terms.html","privacy.html"
+            a,t,pr,cr = "about.html","terms.html","privacy.html","credits.html"
         elif depth==1:
-            a,t,pr = "../about.html","../terms.html","../privacy.html"
+            a,t,pr,cr = "../about.html","../terms.html","../privacy.html","../credits.html"
         else:
-            a,t,pr = "../../about.html","../../terms.html","../../privacy.html"
+            a,t,pr,cr = "../../about.html","../../terms.html","../../privacy.html","../../credits.html"
         addr, dist, city = ADDR_AR, DISTRICT_AR+" — "+ADDR_AR, ui["cityVal"]
         maps_hl = MAPS_URL
         embed = MAPS_EMBED+"&hl=ar"
     else:
         if depth==1:
-            a,t,pr = "about.html","terms.html","privacy.html"
+            a,t,pr,cr = "about.html","terms.html","privacy.html","credits.html"
         else:
-            a,t,pr = "../about.html","../terms.html","../privacy.html"
+            a,t,pr,cr = "../about.html","../terms.html","../privacy.html","../credits.html"
         addr, dist, city = ADDR_EN, DISTRICT_EN+" — "+ADDR_EN, ui["cityVal"]
         maps_hl = MAPS_URL
         embed = MAPS_EMBED+"&hl=en"
@@ -292,6 +304,7 @@ def footer(ui, depth):
         <a href="{a}">{esc(ui['footerAbout'])}</a>
         <a href="{t}">{esc(ui['footerTerms'])}</a>
         <a href="{pr}">{esc(ui['footerPrivacy'])}</a>
+        <a href="{cr}">{esc(ui['footerCredits'])}</a>
       </nav>
     </div>
     <div>
@@ -300,9 +313,11 @@ def footer(ui, depth):
         <div><dt>{esc(ui['district'])}</dt><dd>{esc(addr)}</dd></div>
         <div><dt>{esc(ui['plusCode'])}</dt><dd dir="ltr">{PLUS}</dd></div>
         <div><dt>{esc(ui['hours'])}</dt><dd>{esc(ui['hoursVal'])} <a href="{maps_hl}" target="_blank" rel="noopener">{esc(ui['mapsHoursLink'])}</a></dd></div>
-        <div><dt>{esc(ui['cr'])}</dt><dd><span class="tbd">{esc(ui['later'])}</span></dd></div>
-        <div><dt>{esc(ui['vatId'])}</dt><dd><span class="tbd">{esc(ui['later'])}</span></dd></div>
+        <div><dt>{esc(ui['legal'])}</dt><dd>{esc(LEGAL_NAME)}</dd></div>
+        <div><dt>{esc(ui['cr'])}</dt><dd dir="ltr">{CR_NO}</dd></div>
+        <div><dt>{esc(ui['vatId'])}</dt><dd dir="ltr">{VAT_NO}</dd></div>
       </dl>
+      <p class="vat-note foot-vat">{esc(ui['vat'])}</p>
       <div class="map-wrap">
         <iframe title="{esc(ui['mapsBtn'])}" src="{embed}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
       </div>
@@ -340,13 +355,16 @@ def chrome_end(ui, depth, has_bar=False):
 def schema_local():
     return json.dumps({
       "@context":"https://schema.org","@type":"LocalBusiness",
-      "name":"شركة رقم واحد لتأجير المعدات",
-      "alternateName":["رقم واحد لتأجير المعدات","Raqam Wahed Equipment Rental"],
+      "name":"رقم واحد | تأجير المعدات",
+      "legalName":LEGAL_NAME,
+      "alternateName":["شركة رقم واحد لتأجير المعدات","Raqam Wahed Equipment Rental"],
       "description":"تأجير معدات البناء والهدم والطاقة والسباكة في تبوك",
       "telephone":"+966569146444",
       "address":{"@type":"PostalAddress","streetAddress":"شارع الثلاثين","addressLocality":"الفيصلية الجنوبية، تبوك","postalCode":"47911","addressCountry":"SA"},
       "geo":{"@type":"GeoCoordinates","latitude":LAT,"longitude":LNG},
       "url":SITE+"/","hasMap":MAPS_URL,
+      "vatID":VAT_NO,
+      "identifier":{"@type":"PropertyValue","name":"Commercial Registration","propertyID":"CR","value":CR_NO},
       "aggregateRating":{"@type":"AggregateRating","ratingValue":RATING,"reviewCount":str(REVIEW_N),"bestRating":"5"},
       "areaServed":"تبوك"
     }, ensure_ascii=False)
@@ -366,15 +384,17 @@ def about_body(ui):
 <a class="btn btn-dir" href="{MAPS_DIR}" target="_blank" rel="noopener">{ui['dirBtn']}</a></div>
 <h2>بيانات النشاط</h2>
 <ul class="facts">
-<li><strong>الاسم:</strong> شركة رقم واحد لتأجير المعدات</li>
+<li><strong>الاسم التجاري:</strong> رقم واحد | تأجير المعدات</li>
+<li><strong>الاسم النظامي:</strong> {esc(LEGAL_NAME)}</li>
 <li><strong>العنوان:</strong> {esc(ADDR_AR)}</li>
 <li><strong>الحي:</strong> {DISTRICT_AR}</li>
 <li><strong>ساعات العمل:</strong> {ui['hoursVal']} <a href="{MAPS_URL}" target="_blank" rel="noopener">{ui['mapsHoursLink']}</a></li>
-<li><strong>السجل التجاري:</strong> <span class="tbd">{ui['later']}</span></li>
-<li><strong>الرقم الضريبي:</strong> <span class="tbd">{ui['later']}</span></li>
+<li><strong>السجل التجاري:</strong> <span dir="ltr">{CR_NO}</span></li>
+<li><strong>الرقم الضريبي:</strong> <span dir="ltr">{VAT_NO}</span></li>
 <li><strong>واتساب:</strong> <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a></li>
 </ul>
-<p>لم نضف سنة تأسيس أو بيانات غير ظاهرة على صفحة النشاط. السجل التجاري والرقم الضريبي ما زالا بانتظار تزويدنا بهما.</p>
+<p>{esc(ui['vat'])}</p>
+<p>لم نضف سنة تأسيس أو عنواناً غير عنوان فرع تبوك الظاهر على صفحة النشاط.</p>
 <p><a class="btn btn-primary" href="index.html#catalog">{ui['browse']}</a></p>
 </div></main>'''
     return f'''
@@ -389,15 +409,17 @@ def about_body(ui):
 <a class="btn btn-dir" href="{MAPS_DIR}" target="_blank" rel="noopener">{ui['dirBtn']}</a></div>
 <h2>Business details</h2>
 <ul class="facts">
-<li><strong>Name:</strong> شركة رقم واحد لتأجير المعدات (Raqam Wahed Equipment Rental)</li>
+<li><strong>Trading name:</strong> Raqam Wahed | Equipment Rental (رقم واحد | تأجير المعدات)</li>
+<li><strong>Legal name:</strong> {esc(LEGAL_NAME)}</li>
 <li><strong>Address:</strong> {esc(ADDR_EN)}</li>
 <li><strong>District:</strong> {DISTRICT_EN}</li>
 <li><strong>Hours:</strong> {ui['hoursVal']} <a href="{MAPS_URL}" target="_blank" rel="noopener">{ui['mapsHoursLink']}</a></li>
-<li><strong>Commercial registration:</strong> <span class="tbd">{ui['later']}</span></li>
-<li><strong>VAT number:</strong> <span class="tbd">{ui['later']}</span></li>
+<li><strong>Commercial registration:</strong> <span dir="ltr">{CR_NO}</span></li>
+<li><strong>VAT number:</strong> <span dir="ltr">{VAT_NO}</span></li>
 <li><strong>WhatsApp:</strong> <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a></li>
 </ul>
-<p>We have not added a founding year or any detail that was not shown on the listing. Commercial registration and VAT number are still waiting to be supplied.</p>
+<p>{esc(ui['vat'])}</p>
+<p>We have not added a founding year, and we keep the Tabuk branch address shown on the Google listing (not a different registered address).</p>
 <p><a class="btn btn-primary" href="index.html#catalog">{ui['browse']}</a></p>
 </div></main>'''
 
@@ -429,7 +451,8 @@ def terms_body(ui):
 <h2>10. الإلغاء والتعديل</h2>
 <p>يمكنك طلب إلغاء أو تعديل الموعد عبر واتساب. سياسة الإلغاء وأي مقابل ينتج عنها <span class="tbd">يُحدد لاحقاً</span>.</p>
 <h2>11. الضريبة والأسعار</h2>
-<p>هل الأسعار شاملة ضريبة القيمة المضافة؟ <span class="tbd">{ui['later']}</span> — بانتظار تأكيد صاحب النشاط. الأسعار النهائية هي ما يُتفق عليه عند تأكيد الطلب.</p>
+<p>الأسعار غير شاملة ضريبة القيمة المضافة 15٪. يُضاف إلى تقدير الإيجار ضريبة القيمة المضافة بنسبة 15٪، ويظهر في حاسبة الموقع ورسالة واتساب الإجمالي قبل الضريبة، وقيمة الضريبة، والإجمالي شامل الضريبة. السعر النهائي هو ما يُتفق عليه عند تأكيد الطلب.</p>
+<p>الرقم الضريبي: <span dir="ltr">{VAT_NO}</span>. الاسم النظامي: {esc(LEGAL_NAME)}. السجل التجاري: <span dir="ltr">{CR_NO}</span>.</p>
 <h2>12. التواصل</h2>
 <p>العنوان: {esc(ADDR_AR)}. للاستفسار: واتساب أو اتصال على <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>. راجع أيضاً <a href="privacy.html">{ui['footerPrivacy']}</a>.</p>
 </div></main>'''
@@ -459,7 +482,8 @@ def terms_body(ui):
 <h2>10. Cancellation and changes</h2>
 <p>You can ask to cancel or change a booking on WhatsApp. The cancellation policy and any fee are <span class="tbd">to be determined later</span>.</p>
 <h2>11. Tax and prices</h2>
-<p>Are prices inclusive of VAT? <span class="tbd">{ui['later']}</span> — awaiting confirmation from the business owner. The final price is what we agree when the order is confirmed.</p>
+<p>Prices exclude 15% VAT. The site calculator and the WhatsApp order message show the subtotal excluding VAT, the 15% VAT amount, and the total including VAT. The final price is what we agree when the order is confirmed.</p>
+<p>VAT number: <span dir="ltr">{VAT_NO}</span>. Legal name: {esc(LEGAL_NAME)}. Commercial registration: <span dir="ltr">{CR_NO}</span>.</p>
 <h2>12. Contact</h2>
 <p>Address: {esc(ADDR_EN)}. For questions: WhatsApp or call <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>. See also the <a href="privacy.html">privacy policy</a>.</p>
 </div></main>'''
@@ -581,7 +605,7 @@ def home_page(lang):
       <li><b>3</b><span>{esc(ui['step3'])}</span></li>
     </ol>
     <p class="note">{esc(ui['notePrices'])}</p>
-    <p class="note placeholder"><span class="tbd">{esc(ui['later'])}</span> {esc(ui['vat'])}</p>
+    <p class="note vat-note">{esc(ui['vat'])}</p>
   </div>
 </section>
 </main>
@@ -664,8 +688,12 @@ def item_page(it, lang):
     root = "../" if depth==1 else "../../"
     asset = f"{pfx}assets/"
     priced = it["price"] is not None
-    price_html = f'<div class="price"><b>{it["price"]}</b><span>{esc(ui["perDay"])}</span></div>' if priced else f'<div class="price req"><b>{esc(ui["onReq"])}</b></div>'
-    img = f'<img src="{pfx}assets/img/{it["img"]}" alt="{esc(name)}" width="640" height="480">' if it.get("img") else '<div class="ph" aria-hidden="true"></div>'
+    price_html = (f'<div class="price"><b>{it["price"]}</b><span>{esc(ui["perDay"])}</span></div><p class="vat-note">{esc(ui["vat"])}</p>' if priced else f'<div class="price req"><b>{esc(ui["onReq"])}</b></div>')
+    if it.get("img"):
+        stem=it["img"].rsplit(".",1)[0]
+        img = f'<picture><source type="image/webp" srcset="{pfx}assets/img/{stem}.webp"><img src="{pfx}assets/img/{stem}.jpg" alt="{esc(name)}" width="640" height="480"></picture>'
+    else:
+        img = '<div class="ph" aria-hidden="true"></div>'
     home = "../index.html"  # parent of item/ or en/item/
     cat_home = f"{home}#catalog"
     related=[x for x in ITEMS if x["cat"]==it["cat"] and x["id"]!=it["id"]][:4]
@@ -674,7 +702,11 @@ def item_page(it, lang):
         cards=""
         for r in related:
             rn=r["name"] if lang=="ar" else r["nameEn"]
-            im=f'<img src="{pfx}assets/img/{r["img"]}" alt="" loading="lazy">' if r.get("img") else ""
+            if r.get("img"):
+                rst=r["img"].rsplit(".",1)[0]
+                im=f'<picture><source type="image/webp" srcset="{pfx}assets/img/{rst}.webp"><img src="{pfx}assets/img/{rst}.jpg" alt="" loading="lazy"></picture>'
+            else:
+                im=""
             cards+=f'<a class="rel-card" href="{r["slug"]}.html">{im}<span>{esc(rn)}</span></a>'
         rel=f'<section class="related wrap"><h2>{esc(ui["related"])}</h2><div class="rel-grid">{cards}</div></section>'
     offer=""
@@ -682,7 +714,7 @@ def item_page(it, lang):
         offer=json.dumps({"@context":"https://schema.org","@type":"Product","name":name,"description":desc,
             "image": og if it.get("img") else f"{SITE}/og.png",
             "brand":{"@type":"Brand","name":"شركة رقم واحد لتأجير المعدات"},
-            "offers":{"@type":"Offer","priceCurrency":"SAR","price":str(it["price"]),"url":canonical}}, ensure_ascii=False)
+            "offers":{"@type":"Offer","priceCurrency":"SAR","price":str(it["price"]),"valueAddedTaxIncluded":False,"url":canonical}}, ensure_ascii=False)
     extra=hreflang(lang,"item",it["slug"])+(f'<script type="application/ld+json">{offer}</script>\n' if offer else "")
     h=head(ui, title, meta_desc, canonical, depth, og_image=og, og_title=name, extra=extra)
     page=h+f'''<body class="has-bar" data-root="{root}" data-asset="{asset}" data-page="item" data-slug="{esc(it['slug'])}">
@@ -711,9 +743,49 @@ def item_page(it, lang):
     dest = (ROOT/"item"/f"{it['slug']}.html") if lang=="ar" else (ROOT/"en"/"item"/f"{it['slug']}.html")
     write(dest, page)
 
+def credits_body(ui):
+    cred = json.loads((ROOT/"assets"/"credits.json").read_text())
+    rows = []
+    for e in cred["items"]:
+        name = e["name"] if ui["lang"]=="ar" else e["nameEn"]
+        if e.get("missing"):
+            note = "لا تتوفر صورة مرخّصة تجارياً مطابقة" if ui["lang"]=="ar" else "No matching commercially licensed photo found"
+            rows.append(f"<tr><td>{esc(name)}</td><td colspan='3'>{esc(note)}</td></tr>")
+            continue
+        lic = e.get("license") or ""
+        lic_url = e.get("license_url") or ""
+        lic_html = f'<a href="{esc(lic_url)}" target="_blank" rel="noopener">{esc(lic)}</a>' if lic_url else esc(lic)
+        author = e.get("creator") or "unknown"
+        page = e.get("page") or ""
+        src = f'<a href="{esc(page)}" target="_blank" rel="noopener">{esc(page)}</a>' if page else ""
+        share = ""
+        if e.get("shared_from"):
+            share = " (صورة مشتركة)" if ui["lang"]=="ar" else " (shared photo)"
+        rows.append(f"<tr><td>{esc(name)}{share}</td><td>{esc(author)}</td><td>{lic_html}</td><td>{src}</td></tr>")
+    st = cred.get("stats") or {}
+    body = "\n".join(rows)
+    if ui["lang"]=="ar":
+        intro = (
+            f"<p class=\"crumb\"><a href=\"index.html\">{ui['crumbHome']}</a> / مصادر الصور</p>"
+            f"<h1>مصادر الصور ورخصها</h1>"
+            f"<p>صور المعدات في هذا الموقع من مصادر تسمح بالاستخدام التجاري (ويكيميديا كومنز أو مكتبات مماثلة عبر Openverse): الملكية العامة، CC0، CC BY، أو CC BY-SA. نذكر المؤلف والرخصة ورابط المصدر كما هو مطلوب.</p>"
+            f"<p>عدد المعدات ذات الصورة: {st.get('with_photo',0)} من {st.get('items',102)}، من {st.get('distinct_photos',0)} صورة أصلية. بعض المعدات المتشابهة (مثل أحجام مختلفة أو خدمة مع عامل) تشترك في الصورة نفسها. المعدات بلا صورة مطابقة لم نضع لها صورة خاطئة.</p>"
+            f"<table class=\"credits\"><thead><tr><th>المعدة</th><th>المؤلف</th><th>الرخصة</th><th>المصدر</th></tr></thead><tbody>\n{body}\n</tbody></table>"
+        )
+    else:
+        intro = (
+            f"<p class=\"crumb\"><a href=\"index.html\">{ui['crumbHome']}</a> / Image credits</p>"
+            f"<h1>Image credits and licenses</h1>"
+            f"<p>Equipment photos on this site come from sources that allow commercial use (Wikimedia Commons or similar libraries via Openverse): Public Domain, CC0, CC BY, or CC BY-SA. Author, license and source link are listed as required.</p>"
+            f"<p>Items with a photo: {st.get('with_photo',0)} of {st.get('items',102)}, from {st.get('distinct_photos',0)} original images. Some similar items (size variants or a service with an operator) share a photo. Items without a good match were left without a picture rather than using the wrong equipment.</p>"
+            f"<table class=\"credits\"><thead><tr><th>Item</th><th>Author</th><th>License</th><th>Source</th></tr></thead><tbody>\n{body}\n</tbody></table>"
+        )
+    return f"<main class=\"page\"><div class=\"wrap prose\">{intro}</div></main>"
+
+
 def sitemap():
-    urls=[f"{SITE}/", f"{SITE}/about.html", f"{SITE}/terms.html", f"{SITE}/privacy.html",
-          f"{SITE}/en/", f"{SITE}/en/about.html", f"{SITE}/en/terms.html", f"{SITE}/en/privacy.html"]
+    urls=[f"{SITE}/", f"{SITE}/about.html", f"{SITE}/terms.html", f"{SITE}/privacy.html", f"{SITE}/credits.html",
+          f"{SITE}/en/", f"{SITE}/en/about.html", f"{SITE}/en/terms.html", f"{SITE}/en/privacy.html", f"{SITE}/en/credits.html"]
     for it in ITEMS:
         urls.append(f"{SITE}/item/{it['slug']}.html")
         urls.append(f"{SITE}/en/item/{it['slug']}.html")
@@ -731,6 +803,7 @@ def main():
         ("about","aboutTitle","aboutDesc", about_body),
         ("terms","termsTitle","termsDesc", terms_body),
         ("privacy","privacyTitle","privacyDesc", privacy_body),
+        ("credits","creditsTitle","creditsDesc", credits_body),
     ]:
         static_page("ar", kind, tk, dk, fn)
         static_page("en", kind, tk, dk, fn)

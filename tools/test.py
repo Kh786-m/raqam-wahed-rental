@@ -56,12 +56,12 @@ with sync_playwright() as p:
         pg.fill('#fStart','2030-01-10'); pg.fill('#fEnd','2030-01-12')
         pg.dispatch_event('#fStart','change'); pg.dispatch_event('#fEnd','change')
         pg.fill('#fName','اختبار'); pg.fill('#fLoc','تبوك - حي الاختبار')
-        t=pg.inner_text('#sum'); ok('900' in t,f'{name}: 3 days x300 = 900 ({t.replace(chr(10)," | ")})')
+        t=pg.inner_text('#sum'); ok('900' in t and '135' in t and '1,035' in t,f'{name}: 3 days x300 = 900 + VAT 135 = 1,035 ({t.replace(chr(10)," | ")})')
         pg.check('#fDel'); pg.check('#fOp'); t=pg.inner_text('#sum')
-        ok('1,450' in t,f'{name}: +delivery+operator = 1,450')
+        ok('1,450' in t and '217.50' in t and '1,667.50' in t,f'{name}: +delivery+operator = 1,450 + VAT 217.50 = 1,667.50 ({t.replace(chr(10)," | ")})')
         href=pg.get_attribute('#waBtn','href'); ok(href.startswith('https://wa.me/966569146444?text='),f'{name}: wa link prefix')
         msg=urllib.parse.unquote(href.split('text=')[1]); print(msg)
-        ok(all(s in msg for s in ['منشار خرسانة للجدران','2030-01-10','2030-01-12','3 أيام','1,450','اختبار','حي الاختبار']),f'{name}: message has item/dates/days/total/name/loc')
+        ok(all(s in msg for s in ['منشار خرسانة للجدران','2030-01-10','2030-01-12','3 أيام','1,450','217.50','1,667.50','اختبار','حي الاختبار']),f'{name}: message has item/dates/days/subtotal/VAT/total/name/loc')
         pg.fill('#fStart','2030-01-15'); pg.dispatch_event('#fStart','change'); t=pg.input_value('#fEnd'); ok(t=='2030-01-15',f'{name}: end auto-follows start')
         pg.click('#addBtn'); ok(pg.inner_text('#cartCount2')=='1' or pg.inner_text('#cartCount')=='1', f'{name}: cart badge 1')
         pg.click('#openCart2' if mob else '#openCart'); pg.wait_for_selector('#cartDlg[open]')
@@ -105,11 +105,15 @@ with sync_playwright() as p:
         for href,label in [('about.html','من نحن'),('terms.html','الشروط'),('privacy.html','سياسة الخصوصية')]:
             ok(pg.locator(f'a[href="{href}"]').count()>=1, f'{name}: link {href}')
         # placeholders remain
-        ok(pg.locator('.tbd').count()>=2, f'{name}: placeholders present ({pg.locator(".tbd").count()})')
+        ok(pg.locator('.tbd').count()==0, f'{name}: no leftover VAT/CR placeholders on home ({pg.locator(".tbd").count()})')
         ok('شارع الثلاثين' in pg.inner_text('body') and 'الفيصلية الجنوبية' in pg.inner_text('body'), f'{name}: Google address shown')
         ok(pg.locator('a[href*="place_id:ChIJkxWvKRCtqRURklfcXddbTkQ"]').count()>=1, f'{name}: Maps listing link')
         ok(pg.locator('iframe[src*="maps.google.com"]').count()>=1, f'{name}: embedded map')
         ok('4.4' in pg.inner_text('body') and '45' in pg.inner_text('body'), f'{name}: Google rating 4.4 / 45')
+        ok('شركة رقم واحد للمقاولات' in pg.inner_text('body'), f'{name}: legal name shown')
+        ok('1009099827' in pg.inner_text('body') and '312528871700003' in pg.inner_text('body'), f'{name}: CR and VAT numbers')
+        ok('الأسعار غير شاملة ضريبة القيمة المضافة 15٪' in pg.inner_text('body'), f'{name}: prices exclude VAT 15%')
+
         ok(pg.locator('a.lang-link[hreflang=en]').count()>=1, f'{name}: language toggle to EN')
         ok(pg.locator('link[hreflang=en]').count()>=1 and pg.locator('link[hreflang=ar]').count()>=1, f'{name}: hreflang tags')
 
@@ -146,7 +150,7 @@ with sync_playwright() as p:
     # manifest + icon urls actually 200
     import urllib.request
     base=BASE if BASE.endswith('/') else BASE+'/'
-    for path,label in [('manifest.webmanifest','manifest file'),('sw.js','sw.js'),('robots.txt','robots.txt'),('sitemap.xml','sitemap.xml'),('about.html','about'),('terms.html','terms'),('privacy.html','privacy'),('assets/icons/icon-192.png','icon-192')]:
+    for path,label in [('manifest.webmanifest','manifest file'),('sw.js','sw.js'),('robots.txt','robots.txt'),('sitemap.xml','sitemap.xml'),('about.html','about'),('terms.html','terms'),('privacy.html','privacy'),('credits.html','credits'),('assets/icons/icon-192.png','icon-192')]:
         req=urllib.request.Request(base+path, method='GET')
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:
@@ -156,11 +160,11 @@ with sync_playwright() as p:
             print('fetch err',path,e)
         ok(code==200 and len(body)>50, f'GET {label} {code} {len(body)}b')
     # pages content
-    for path,needle in [('about.html','من نحن'),('terms.html','يُحدد لاحقاً'),('privacy.html','لا نخزّنه')]:
+    for path,needle in [('about.html','من نحن'),('terms.html','يُحدد لاحقاً'),('privacy.html','لا نخزّنه'),('credits.html','مصادر الصور')]:
         pg.goto(base+path, wait_until='networkidle')
         ok(pg.get_attribute('html','lang')=='ar' and pg.get_attribute('html','dir')=='rtl', f'{path}: lang/dir')
         ok(needle in pg.inner_text('body'), f'{path}: has {needle}')
-        ok(pg.locator('.tbd').count()>=1 or path=='privacy.html', f'{path}: placeholders or privacy-ok ({pg.locator(".tbd").count()})')
+        ok((path=='terms.html' and pg.locator('.tbd').count()>=1) or (path!='terms.html' and 'يُحدد لاحقاً' not in path), f'{path}: terms keep later-placeholders ({pg.locator(".tbd").count()})')
         ok(pg.locator('a[href="about.html"]').count()>=1 and pg.locator('a[href="privacy.html"]').count()>=1, f'{path}: footer/nav links')
         ok(pg.locator('.fab-wa').count()==1, f'{path}: fab')
         ok(not cons, f'{path}: console {cons[:2]}')
@@ -169,7 +173,7 @@ with sync_playwright() as p:
     sm=urllib.request.urlopen(base+'sitemap.xml', timeout=20).read().decode()
     rb=urllib.request.urlopen(base+'robots.txt', timeout=20).read().decode()
     ok(all(u in sm for u in ['about.html','terms.html','privacy.html','raqam-wahed-rental/']), 'sitemap lists pages')
-    ok('item/wall-concrete-saw.html' in sm and 'en/item/wall-concrete-saw.html' in sm and sm.count('<loc>')>=212, f'sitemap has item+en pages ({sm.count("<loc>")} locs)')
+    ok('item/wall-concrete-saw.html' in sm and 'en/item/wall-concrete-saw.html' in sm and sm.count('<loc>')>=214, f'sitemap has item+en pages ({sm.count("<loc>")} locs)')
     ok('Sitemap:' in rb and 'raqam-wahed-rental/sitemap.xml' in rb, 'robots points to sitemap')
     # English site + item page
     r=pg.goto(base+'en/', wait_until='networkidle')
@@ -186,10 +190,10 @@ with sync_playwright() as p:
     pg.fill('#fStart','2030-01-10'); pg.fill('#fEnd','2030-01-12')
     pg.dispatch_event('#fStart','change'); pg.dispatch_event('#fEnd','change')
     pg.fill('#fName','Test'); pg.fill('#fLoc','Tabuk')
-    t=pg.inner_text('#sum'); ok('900' in t, f'en item: 3 days x300 = 900')
+    t=pg.inner_text('#sum'); ok('900' in t and '135' in t and '1,035' in t, f'en item: 3 days x300 = 900 + VAT 135 = 1,035 ({t.replace(chr(10)," | ")})')
     href=pg.get_attribute('#waBtn','href'); msg=urllib.parse.unquote(href.split('text=')[1])
     print('EN MSG', msg)
-    ok(all(s in msg for s in ['Wall concrete saw','2030-01-10','2030-01-12','3 days','900','Test','Tabuk']), 'en item: English WhatsApp message')
+    ok(all(s in msg for s in ['Wall concrete saw','2030-01-10','2030-01-12','3 days','900','135','1,035','Test','Tabuk']), 'en item: English WhatsApp message has subtotal/VAT/total')
     ok('أيام' not in msg and 'مرحبا' not in msg, 'en item: message is not Arabic')
     # SW registration from nested item path should still hit site root
     sw=pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>r&&r.scope||'')")

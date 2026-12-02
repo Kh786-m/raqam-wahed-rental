@@ -240,3 +240,15 @@ body:has(#installHint) .fab-wa{display:none}
   .item-photo img{max-height:260px}
   .top-act .lang-link{padding:6px 8px}
 }
+
+.vat-note{margin:4px 0 0;font-size:12.5px;color:var(--mut);font-weight:600;line-height:1.45}
+.price + .vat-note{margin-top:2px}
+.foot-vat,.note.vat-note{font-size:14px;color:var(--ink);font-weight:700}
+.sum .sub{margin-top:4px;font-weight:700}
+.sum .vat{color:var(--mut)}
+.sum .vat-note{margin-top:8px;font-weight:600}
+
+table.credits{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0 32px}
+table.credits th,table.credits td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:start}
+table.credits th{background:var(--bg);font-weight:800}
+table.credits td:last-child,table.credits td:last-child a{word-break:break-all;font-size:13px}

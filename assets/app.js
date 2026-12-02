@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var WA='966569146444', DELIVERY=100, OPRATE=0.5;
+var WA='966569146444', DELIVERY=100, OPRATE=0.5, VAT_RATE=0.15;
 var LANG=document.documentElement.lang==='en'?'en':'ar';
 var ROOT=(document.body&&document.body.dataset.root)||'./';
 if(!/\/$/.test(ROOT)) ROOT+='/';
@@ -20,6 +20,8 @@ ar:{
   delivery:'توصيل للموقع (+'+DELIVERY+' ر.س)', deliveryCart:'توصيل للموقع (+'+DELIVERY+' ر.س للطلب)',
   deliveryLine:'توصيل للموقع', operator:'مشغّل معدة (+50% من الإيجار)', operatorShort:'مع مشغّل',
   operatorFee:'مشغّل (+50%)', total:'الإجمالي التقديري', rent:'الإيجار', rentN:'إيجار {n} معدات',
+  vatNote:'الأسعار غير شاملة ضريبة القيمة المضافة 15٪', subtotal:'الإجمالي قبل الضريبة',
+  vatLine:'ضريبة القيمة المضافة 15٪', totalIncl:'الإجمالي شامل الضريبة',
   dateNeed:'اختر تاريخ البداية والنهاية.', datePast:'تاريخ البداية لا يمكن أن يكون في الماضي.',
   dateOrder:'تاريخ النهاية يجب أن يكون بعد البداية أو نفس اليوم.',
   inCart:'المعدة موجودة في السلة', added:'أُضيفت إلى السلة', cartTitle:'سلة الطلب',
@@ -29,7 +31,8 @@ ar:{
   emptySearch:'ما لقينا معدة بهذا الاسم.', emptyWa:'مرحباً، أبحث عن معدة: {q} — هل تتوفر لديكم؟',
   waHello:'مرحباً، أرغب بطلب تأجير من «رقم واحد | تأجير المعدات»:',
   waFrom:'من: ', waTo:'  إلى: ', waDeliv:'التوصيل للموقع: ', yes:'نعم (+'+DELIVERY+' ر.س)', no:'لا',
-  waOp:'أجرة المشغّل: ', waTotal:'الإجمالي التقديري: ', waName:'الاسم: ', waLoc:'الموقع: ',
+  waOp:'أجرة المشغّل: ', waSub:'الإجمالي قبل الضريبة: ', waVat:'ضريبة القيمة المضافة 15٪: ',
+  waTotal:'الإجمالي شامل الضريبة: ', waName:'الاسم: ', waLoc:'الموقع: ',
   waInquiry:'مرحباً، أرغب بالاستفسار عن سعر وتوفّر: {name} (قسم: {cat})',
   share:'شارك', shareCopy:'نسخ الرابط', shareWa:'مشاركة عبر واتساب', shareCopied:'تم نسخ الرابط',
   shareFail:'ما قدرنا ننسخ الرابط', shareText:'{name} — للإيجار في تبوك من رقم واحد لتأجير المعدات',
@@ -46,6 +49,8 @@ en:{
   delivery:'Site delivery (+'+DELIVERY+' SAR)', deliveryCart:'Site delivery (+'+DELIVERY+' SAR per order)',
   deliveryLine:'Site delivery', operator:'Equipment operator (+50% of rental)', operatorShort:'With operator',
   operatorFee:'Operator (+50%)', total:'Estimated total', rent:'Rental', rentN:'Rental of {n} items',
+  vatNote:'Prices exclude 15% VAT', subtotal:'Subtotal (excl. VAT)',
+  vatLine:'VAT 15%', totalIncl:'Total incl. VAT',
   dateNeed:'Choose a start and end date.', datePast:'The start date cannot be in the past.',
   dateOrder:'The end date must be on or after the start date.',
   inCart:'This item is already in the cart', added:'Added to cart', cartTitle:'Order cart',
@@ -55,7 +60,8 @@ en:{
   emptySearch:'No equipment matched that search.', emptyWa:'Hello, I am looking for: {q} — do you have it available?',
   waHello:'Hello, I would like to rent from “Raqam Wahed | Equipment Rental”:',
   waFrom:'From: ', waTo:'  To: ', waDeliv:'Site delivery: ', yes:'Yes (+'+DELIVERY+' SAR)', no:'No',
-  waOp:'Operator fee: ', waTotal:'Estimated total: ', waName:'Name: ', waLoc:'Location: ',
+  waOp:'Operator fee: ', waSub:'Subtotal (excl. VAT): ', waVat:'VAT 15%: ',
+  waTotal:'Total incl. VAT: ', waName:'Name: ', waLoc:'Location: ',
   waInquiry:'Hello, I would like to ask about the price and availability of: {name} (category: {cat})',
   share:'Share', shareCopy:'Copy link', shareWa:'Share on WhatsApp', shareCopied:'Link copied',
   shareFail:'Could not copy the link', shareText:'{name} — for rent in Tabuk from Raqam Wahed Equipment Rental',
@@ -86,7 +92,7 @@ try{var sc=JSON.parse(sessionStorage.getItem('rw_cart')||'[]'); if(Array.isArray
 function saveCart(){try{sessionStorage.setItem('rw_cart',JSON.stringify(S.cart));}catch(e){} updBadge();}
 
 function norm(s){return String(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');}
-function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-US');}
+function fmt(n){n=Math.round(n*100)/100;return n.toLocaleString('en-US',{minimumFractionDigits:(Math.abs(n%1)>1e-9?2:0),maximumFractionDigits:2});}
 function days(){
   var a=new Date(S.start+'T00:00:00'), b=new Date(S.end+'T00:00:00');
   if(isNaN(a)||isNaN(b)||b<a) return 0;
@@ -108,11 +114,14 @@ function calc(list){
   var d=days(), rent=0, op=0;
   list.forEach(function(e){ if(e.item.price==null) return; var r=e.item.price*d; rent+=r; if(e.op) op+=r*OPRATE; });
   var dl=(S.delivery&&list.length)?DELIVERY:0;
-  return {days:d,rent:rent,op:op,delivery:dl,total:rent+op+dl};
+  var sub=rent+op+dl;
+  var vat=Math.round(sub*VAT_RATE*100)/100;
+  return {days:d,rent:rent,op:op,delivery:dl,subtotal:sub,vat:vat,total:sub+vat};
 }
 function imgHtml(it,eager){
   if(!it.img) return PH;
-  return '<img src="'+ASSET+'img/'+it.img+'" alt="'+esc(itemName(it))+'" width="320" height="240" '+(eager?'':'loading="lazy" ')+'decoding="async" onerror="this.outerHTML=window.__PH">';
+  var stem=String(it.img).replace(/\.(webp|jpg|jpeg|png)$/i,'');
+  return '<picture><source type="image/webp" srcset="'+ASSET+'img/'+stem+'.webp"><img src="'+ASSET+'img/'+stem+'.jpg" alt="'+esc(itemName(it))+'" width="320" height="240" '+(eager?'':'loading="lazy" ')+'decoding="async" onerror="this.outerHTML=window.__PH"></picture>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function waLink(msg){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(msg);}
@@ -128,6 +137,8 @@ function msgOrder(list){
   L.push(t('waFrom')+S.start+t('waTo')+S.end+'  ('+dayWord(c.days)+')');
   L.push(t('waDeliv')+(S.delivery?t('yes'):t('no')));
   if(c.op) L.push(t('waOp')+fmt(c.op)+' '+t('currency'));
+  L.push(t('waSub')+fmt(c.subtotal)+' '+t('currency'));
+  L.push(t('waVat')+fmt(c.vat)+' '+t('currency'));
   L.push(t('waTotal')+fmt(c.total)+' '+t('currency'));
   return L.join('\n')+'\n'+tail();
 }
@@ -172,7 +183,7 @@ function renderGrid(){
     var priced=it.price!=null, href=itemHref(it);
     h+='<article class="card" data-id="'+it.id+'"><a class="card-img" href="'+href+'" aria-label="'+esc(t('detailsOf')+itemName(it))+'">'+imgHtml(it,ix<4)+'</a>'+
       '<div class="card-b"><h3><a href="'+href+'">'+esc(itemName(it))+'</a></h3><span class="tag">'+esc(itemCat(it))+'</span>'+(itemDesc(it)?'<p class="desc">'+esc(itemDesc(it))+'</p>':'')+
-      (priced?'<div class="price"><b>'+fmt(it.price)+'</b><span>'+t('perDay')+'</span></div>':'<div class="price req"><b>'+t('priceOnReq')+'</b></div>')+
+      (priced?'<div class="price"><b>'+fmt(it.price)+'</b><span>'+t('perDay')+'</span></div><p class="vat-note">'+t('vatNote')+'</p>':'<div class="price req"><b>'+t('priceOnReq')+'</b></div>')+
       '<div class="card-act">'+(priced?'<a class="btn btn-primary" href="'+href+'#order">'+t('calcOrder')+'</a><button class="btn" type="button" data-add="'+it.id+'">'+t('addCart')+'</button>'
         :'<a class="btn btn-wa" target="_blank" rel="noopener" href="'+waLink(msgInquiry(it))+'">'+t('askPrice')+'</a>')+'</div></div></article>';
   });
@@ -225,7 +236,10 @@ function sumHtml(c,pricedCount){
   return '<div>'+(pricedCount>1?t('rentN',{n:pricedCount}):t('rent'))+' × '+dayWord(c.days)+'<span>'+fmt(c.rent)+' '+t('currency')+'</span></div>'+
     (c.op?'<div>'+t('operatorFee')+'<span>'+fmt(c.op)+' '+t('currency')+'</span></div>':'')+
     (S.delivery?'<div>'+t('deliveryLine')+'<span>'+fmt(c.delivery)+' '+t('currency')+'</span></div>':'')+
-    '<div class="tot"><span>'+t('total')+'</span><span>'+fmt(c.total)+' '+t('currency')+'</span></div>';
+    '<div class="sub">'+t('subtotal')+'<span>'+fmt(c.subtotal)+' '+t('currency')+'</span></div>'+
+    '<div class="vat">'+t('vatLine')+'<span>'+fmt(c.vat)+' '+t('currency')+'</span></div>'+
+    '<div class="tot"><span>'+t('totalIncl')+'</span><span>'+fmt(c.total)+' '+t('currency')+'</span></div>'+
+    '<p class="vat-note">'+t('vatNote')+'</p>';
 }
 
 /* ---- cart ---- */
