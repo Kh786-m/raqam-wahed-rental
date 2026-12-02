@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main   # always the newest main, even if this run was queued behind another
+          ref: ${{ github.ref_name }}   # newest tip of the branch, even if this run was queued behind another
 
       - uses: actions/setup-python@v5
         with:
@@ -55,7 +55,7 @@ jobs:
           else
             git commit -q -m "build: regenerate pages, catalog, OG images and sitemap [skip ci]"
             for i in 1 2 3; do
-              git pull --rebase -q origin main && git push -q origin HEAD:main && break
+              git pull --rebase -q origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && break
               sleep 3
             done
           fi
