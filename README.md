@@ -6,12 +6,14 @@
 
 الموقع المنشور: https://kh786-m.github.io/raqam-wahed-rental/
 
-## تعديل الأسعار والأقسام والصفحات
-البيانات المستخرجة في `tools/raw_items.json`، والتجميع/التصنيف/تصحيح الأسماء في `tools/build_catalog.py`. الأوصاف العربية في `tools/descriptions.py`، والأسماء والأوصاف الإنجليزية في `tools/en_items.py`.
-```
-python3 tools/build_catalog.py   # يولّد assets/catalog.js وصور assets/img/*.webp
-python3 tools/build_site.py      # يولّد الصفحات العربية/الإنجليزية وصفحات المعدات وsitemap وصور OG
-```
+## مصدر البيانات ولوحة الإدارة
+- **مصدر الحقيقة الوحيد:** `data/items.json` (الأقسام + المعدات: الاسم عربي/إنجليزي، السعر، القسم، الصورة، الوصف، `hidden`).
+- عند كل push على `main` يشغّل `.github/workflows/deploy.yml` الأمر `tools/build_data.py` (يولّد `assets/catalog.js`، ويتأكد من وجود webp+jpg لكل صورة، ويحذف الصور وبيانات المصادر غير المستخدمة) ثم `tools/build_site.py` (صفحات عربي/إنجليزي، صفحات المعدات، صور OG، مصادر الصور، sitemap)، ثم يحفظ الملفات المولّدة في `main` وينشر على GitHub Pages.
+- محليًا: `python3 tools/build_data.py && python3 tools/build_site.py`. (`tools/build_catalog.py` و`raw_items.json` للاستيراد الأول فقط، ولا يُستخدمان بعد الآن.)
+- **لوحة الإدارة:** `/admin.html` (غير مرتبطة من الموقع، `noindex`). الدخول برمز من 6 أرقام يفك تشفير مفتاح GitHub (fine-grained، مستودع واحد فقط) المخزّن مشفّرًا في `assets/admin-seal.json` (PBKDF2-SHA256 بمليون تكرار ثم AES-256-GCM). التعديلات تُحفظ كـ commit على `main` عبر GitHub API ثم يعيد الـ workflow بناء الموقع.
+- تفعيل/تغيير الرمز أو المفتاح: `RENTAL_ADMIN_PIN=123456 RENTAL_ADMIN_GH_TOKEN=github_pat_... node tools/seal-admin.mjs --verify` ثم commit لملف `assets/admin-seal.json`.
+- اختبار اللوحة بدون GitHub حقيقي: `python tools/test_admin.py [مجلد_صور]` (يستخدم رمزًا ومفتاحًا وهميين و GitHub API مُحاكى).
+- الصور التي ترفعها من اللوحة هي صورك الخاصة فلا يظهر لها سطر في صفحة المصادر. الصور المرخّصة المحذوفة يُحذف سطرها تلقائيًا.
 
 ## الصفحات والتطبيق
 - صفحة لكل معدة: `item/<slug>.html` و`en/item/<slug>.html` (رابط قابل للمشاركة، حاسبة، طلب واتساب، زر مشاركة).

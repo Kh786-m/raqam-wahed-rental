@@ -43,7 +43,8 @@ self.addEventListener('fetch', event => {
   const accept = req.headers.get('accept') || '';
   const isHTML = req.mode === 'navigate' || accept.includes('text/html');
   const path = url.pathname;
-  const networkFirst = isHTML || /\.(js|css|webmanifest|xml|txt)$/.test(path) || /\/$/.test(path);
+  if (/\/(admin\.html|assets\/admin[^/]*)$/.test(path)) return;   // admin panel + sealed token: never cached
+  const networkFirst = isHTML || /\.(js|css|json|webmanifest|xml|txt)$/.test(path) || /\/$/.test(path);
 
   if (networkFirst) {
     event.respondWith(

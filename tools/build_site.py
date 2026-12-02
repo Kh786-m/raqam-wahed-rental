@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate static AR/EN pages, item pages, sitemap, and OG images."""
-import json, html, re, shutil
+import json, html, re, shutil, hashlib
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -31,6 +31,8 @@ VAT_NO = "312528871700003"
 
 CATALOG = json.loads((ROOT/"assets/catalog.js").read_text()[len("window.CATALOG="):-1])
 ITEMS, CATS = CATALOG["items"], CATALOG["categories"]
+OG_CACHE_FILE = ROOT/"data"/"og-cache.json"
+OG_CACHE = json.loads(OG_CACHE_FILE.read_text()) if OG_CACHE_FILE.exists() else {}
 
 def esc(s):
     return html.escape(s or "", quote=True)
@@ -632,9 +634,21 @@ def static_page(lang, kind, title_key, desc_key, body_fn):
     dest = (ROOT/f"{kind}.html") if lang=="ar" else (ROOT/"en"/f"{kind}.html")
     write(dest, page)
 
+def og_key(it):
+    """Hash of everything the OG card shows, so unchanged items are not re-rendered."""
+    h = hashlib.sha256()
+    h.update(json.dumps([it["name"], it["nameEn"], it["price"], it.get("img")], ensure_ascii=False).encode())
+    if it.get("img"):
+        h.update((ROOT/"assets"/"img"/it["img"]).read_bytes())
+    return h.hexdigest()[:16]
+
 def item_og(it):
     out = ROOT/"assets"/"og"/f"{it['slug']}.jpg"
     out.parent.mkdir(parents=True, exist_ok=True)
+    key = og_key(it)
+    if out.exists() and OG_CACHE.get(it["slug"]) == key:
+        return f"{SITE}/assets/og/{it['slug']}.jpg"
+    OG_CACHE[it["slug"]] = key
     W,H=1200,630
     im=Image.new("RGB",(W,H),(15,23,42))
     d=ImageDraw.Draw(im)
@@ -656,8 +670,8 @@ def item_og(it):
             im.paste(ph,(x,y))
         except Exception:
             pass
-    font_path="/usr/share/fonts/truetype/sand-box/google/Noto Kufi Arabic/NotoKufiArabic-VariableFont_wght.ttf"
-    cairo="/usr/share/fonts/truetype/sand-box/google/Cairo/Cairo-VariableFont_slnt,wght.ttf"
+    font_path=str(ROOT/"tools"/"fonts"/"NotoKufiArabic-VariableFont_wght.ttf")
+    cairo=str(ROOT/"tools"/"fonts"/"Cairo-VariableFont_slnt,wght.ttf")
     try:
         f_brand=ImageFont.truetype(font_path, 36)
         f_name=ImageFont.truetype(font_path, 44)
@@ -752,10 +766,33 @@ def item_page(it, lang):
     dest = (ROOT/"item"/f"{it['slug']}.html") if lang=="ar" else (ROOT/"en"/"item"/f"{it['slug']}.html")
     write(dest, page)
 
-def credits_body(ui):
+def credits_rows_data():
+    """Credit rows follow the live catalog. A photo with no entry in credits.json is the
+    owner's own upload and is not listed. Items without a photo get a 'no match' row."""
     cred = json.loads((ROOT/"assets"/"credits.json").read_text())
-    rows = []
+    by_file = {}
     for e in cred["items"]:
+        if e.get("file") and not e.get("missing"):
+            by_file.setdefault(e["file"], []).append(e)
+    rows, with_photo, files = [], 0, set()
+    for it in ITEMS:
+        if not it.get("img"):
+            rows.append({"name": it["name"], "nameEn": it["nameEn"], "missing": True})
+            continue
+        with_photo += 1; files.add(it["img"])
+        cands = by_file.get(it["img"])
+        if not cands:
+            continue
+        own = next((c for c in cands if c["slug"] == it["slug"]), None)
+        e = own or cands[0]
+        rows.append(dict(e, name=it["name"], nameEn=it["nameEn"], shared_from=e.get("shared_from") if own else (e["slug"] or True)))
+    stats = {"items": len(ITEMS), "with_photo": with_photo, "distinct_photos": len(files)}
+    return rows, stats
+
+def credits_body(ui):
+    rows_data, st = credits_rows_data()
+    rows = []
+    for e in rows_data:
         name = e["name"] if ui["lang"]=="ar" else e["nameEn"]
         if e.get("missing"):
             note = "لا تتوفر صورة مرخّصة تجارياً مطابقة" if ui["lang"]=="ar" else "No matching commercially licensed photo found"
@@ -771,7 +808,6 @@ def credits_body(ui):
         if e.get("shared_from"):
             share = " (صورة مشتركة)" if ui["lang"]=="ar" else " (shared photo)"
         rows.append(f"<tr><td>{esc(name)}{share}</td><td>{esc(author)}</td><td>{lic_html}</td><td>{src}</td></tr>")
-    st = cred.get("stats") or {}
     body = "\n".join(rows)
     if ui["lang"]=="ar":
         intro = (
@@ -806,6 +842,7 @@ def main():
     print("OG images...")
     for it in ITEMS:
         item_og(it)
+    OG_CACHE_FILE.write_text(json.dumps({k:OG_CACHE[k] for k in sorted(OG_CACHE) if k in {i["slug"] for i in ITEMS}}, indent=0)+"\n")
     print("pages...")
     home_page("ar"); home_page("en")
     for kind, tk, dk, fn in [

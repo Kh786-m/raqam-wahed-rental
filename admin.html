@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#0f172a">
+<title>لوحة الإدارة | رقم واحد</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+<noscript><p class="boot">يلزم تفعيل JavaScript لاستخدام لوحة الإدارة.</p></noscript>
+
+<!-- PIN screen -->
+<main id="lock" class="center" hidden>
+  <form id="pinForm" class="box" autocomplete="off">
+    <h1>لوحة الإدارة</h1>
+    <p class="sub">رقم واحد | تأجير المعدات</p>
+    <label for="pin">أدخل الرمز السري (6 أرقام)</label>
+    <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" dir="ltr" placeholder="••••••" aria-describedby="pinMsg">
+    <button class="btn primary" id="pinBtn" type="submit">دخول</button>
+    <p id="pinMsg" class="msg" role="alert" aria-live="polite"></p>
+  </form>
+</main>
+
+<!-- not configured -->
+<main id="notcfg" class="center" hidden>
+  <div class="box">
+    <h1>لوحة الإدارة غير مفعّلة بعد</h1>
+    <p>لم يتم ضبط الرمز السري ومفتاح النشر. اطلب من المطوّر إكمال التفعيل.</p>
+  </div>
+</main>
+
+<!-- loading -->
+<main id="boot" class="center"><p class="boot">جاري التحميل…</p></main>
+
+<!-- app -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="wrap bar">
+      <b>إدارة الموقع</b>
+      <span class="grow"></span>
+      <a class="lnk" href="./" target="_blank" rel="noopener">فتح الموقع</a>
+      <button class="btn ghost sm" id="lockBtn" type="button">قفل</button>
+    </div>
+  </header>
+  <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+  <main class="wrap">
+    <div class="tools">
+      <input id="search" type="search" placeholder="ابحث عن معدة…" aria-label="بحث">
+      <select id="catFilter" aria-label="القسم"></select>
+      <button class="btn primary" id="addBtn" type="button">+ معدة جديدة</button>
+    </div>
+    <p id="count" class="count"></p>
+    <ul id="list" class="list"></ul>
+  </main>
+</div>
+
+<!-- edit sheet -->
+<div id="sheet" class="overlay" hidden>
+  <form id="editForm" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" novalidate>
+    <div class="sheet-head"><h2 id="sheetTitle">تعديل معدة</h2><button type="button" class="x" id="closeSheet" aria-label="إغلاق">×</button></div>
+    <div class="sheet-body">
+      <div class="photo">
+        <div class="ph" id="photoBox"></div>
+        <div class="photo-btns">
+          <label class="btn ghost sm" for="photoFile">رفع صورة</label>
+          <input id="photoFile" type="file" accept="image/*" hidden>
+          <button type="button" class="btn ghost sm" id="photoRemove">حذف الصورة</button>
+        </div>
+        <p class="hint" id="photoHint"></p>
+      </div>
+      <label for="fName">الاسم (عربي)</label>
+      <input id="fName" required>
+      <label for="fNameEn">الاسم (إنجليزي)</label>
+      <input id="fNameEn" dir="ltr">
+      <label for="fPrice">السعر لليوم بالريال (بدون الضريبة)</label>
+      <input id="fPrice" type="number" inputmode="numeric" min="0" step="1" placeholder="اتركه فارغاً = حسب الطلب" dir="ltr">
+      <label for="fCat">القسم</label>
+      <select id="fCat"></select>
+      <label for="fDesc">الوصف (عربي)</label>
+      <textarea id="fDesc" rows="3"></textarea>
+      <label for="fDescEn">الوصف (إنجليزي)</label>
+      <textarea id="fDescEn" rows="3" dir="ltr"></textarea>
+      <label class="chk"><input type="checkbox" id="fHidden"> إخفاء المعدة من الموقع</label>
+      <p id="formMsg" class="msg" role="alert"></p>
+    </div>
+    <div class="sheet-foot">
+      <button type="submit" class="btn primary" id="saveBtn">حفظ ونشر</button>
+      <button type="button" class="btn danger" id="delBtn">حذف المعدة</button>
+    </div>
+  </form>
+</div>
+
+<!-- confirm -->
+<div id="confirm" class="overlay" hidden>
+  <div class="sheet small" role="alertdialog" aria-modal="true" aria-labelledby="cTitle">
+    <h2 id="cTitle"></h2><p id="cText"></p>
+    <div class="sheet-foot"><button class="btn danger" id="cYes" type="button">تأكيد</button><button class="btn ghost" id="cNo" type="button">إلغاء</button></div>
+  </div>
+</div>
+
+<script src="assets/admin.js"></script>
+</body>
+</html>
