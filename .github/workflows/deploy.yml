@@ -13,6 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: read   # deploy-pages looks up the uploaded artifact
   contents: write
   pages: write
   id-token: write
