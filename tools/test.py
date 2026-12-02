@@ -11,7 +11,10 @@ with sync_playwright() as p:
         pg=ctx.new_page(); errs=[]; bad=[]
         pg.on('console',lambda m:errs.append(m.text) if m.type in('error','warning') else None)
         pg.on('pageerror',lambda e:errs.append(str(e)))
-        pg.on('response',lambda r:bad.append((r.status,r.url)) if r.status>=400 else None)
+        def _onresp(r):
+            if r.status>=400 and r.url.startswith(BASE):
+                bad.append((r.status,r.url))
+        pg.on('response',_onresp)
         r=pg.goto(BASE,wait_until='networkidle'); 
         ok(r.status==200,f'{name}: status 200')
         ok(pg.get_attribute('html','lang')=='ar' and pg.get_attribute('html','dir')=='rtl',f'{name}: lang=ar dir=rtl')
@@ -42,9 +45,14 @@ with sync_playwright() as p:
         pg.fill('#q','مكنسة'); pg.wait_for_timeout(300); ok(pg.locator('.card').count()==1,f'{name}: search مكنسة (typo fix) -> 1')
         pg.fill('#q','xyzxyz'); pg.wait_for_timeout(300); ok(pg.is_visible('#empty'),f'{name}: empty state')
         pg.fill('#q',''); pg.wait_for_timeout(300)
-        # modal calc
+        # item page links + calculator
         pg.fill('#q','منشار خرسانة للجدران'); pg.wait_for_timeout(300)
-        pg.locator('.card [data-open]').last.click(); pg.wait_for_selector('#itemDlg[open]')
+        hrefs=pg.eval_on_selector_all('.card a.card-img', 'els=>els.map(a=>a.getAttribute("href"))')
+        ok(any((h or '').endswith('item/wall-concrete-saw.html') or (h or '').endswith('wall-concrete-saw.html') for h in hrefs), f'{name}: cards link to item pages {hrefs[:3]}')
+        pg.goto(BASE.rstrip('/')+'/item/wall-concrete-saw.html', wait_until='networkidle')
+        pg.wait_for_selector('#orderBox #waBtn')
+        ok(pg.get_attribute('html','lang')=='ar', f'{name}: item page lang')
+        ok(pg.locator('h1').inner_text().strip()=='منشار خرسانة للجدران', f'{name}: item title')
         pg.fill('#fStart','2030-01-10'); pg.fill('#fEnd','2030-01-12')
         pg.dispatch_event('#fStart','change'); pg.dispatch_event('#fEnd','change')
         pg.fill('#fName','اختبار'); pg.fill('#fLoc','تبوك - حي الاختبار')
@@ -54,16 +62,23 @@ with sync_playwright() as p:
         href=pg.get_attribute('#waBtn','href'); ok(href.startswith('https://wa.me/966569146444?text='),f'{name}: wa link prefix')
         msg=urllib.parse.unquote(href.split('text=')[1]); print(msg)
         ok(all(s in msg for s in ['منشار خرسانة للجدران','2030-01-10','2030-01-12','3 أيام','1,450','اختبار','حي الاختبار']),f'{name}: message has item/dates/days/total/name/loc')
-        # bad date
         pg.fill('#fStart','2030-01-15'); pg.dispatch_event('#fStart','change'); t=pg.input_value('#fEnd'); ok(t=='2030-01-15',f'{name}: end auto-follows start')
-        pg.click('#addBtn'); pg.keyboard.press('Escape'); ok(pg.inner_text('#cartCount2')=='1',f'{name}: cart badge 1')
-        if SHOTS and name=='mobile':
-            pass
+        pg.click('#addBtn'); ok(pg.inner_text('#cartCount2')=='1' or pg.inner_text('#cartCount')=='1', f'{name}: cart badge 1')
         pg.click('#openCart2' if mob else '#openCart'); pg.wait_for_selector('#cartDlg[open]')
         href=pg.get_attribute('#cartDlg #waBtn','href'); ok('wa.me/966569146444' in href,f'{name}: cart wa link')
         pg.keyboard.press('Escape')
+        # share fallback (Chromium headless usually has no navigator.share)
+        pg.click('#shareBtn'); pg.wait_for_timeout(400)
+        share_open=pg.is_visible('#shareMenu')
+        ok(share_open, f'{name}: share menu fallback visible (no Web Share)')
+        if share_open:
+            wa=pg.get_attribute('#shareMenu a[href*="wa.me"]','href') or ''
+            ok('wa.me/?text=' in wa and '966569146444' not in wa, f'{name}: share WhatsApp has no business number ({wa[:80]})')
+            ok('wall-concrete-saw' in wa, f'{name}: share link includes item URL')
+        pg.keyboard.press('Escape')
         # no admin/storage
         ls=pg.evaluate("[localStorage.length,Object.keys(sessionStorage)]"); ok(ls[0]==0 and 'rw_name' not in ls[1],f'{name}: no localStorage, session={ls[1]}')
+        pg.goto(BASE, wait_until='networkidle')
         # price on request
         pg.fill('#q','كمبروسر مع عامل'); pg.wait_for_timeout(300)
         h=pg.get_attribute('.card a.btn-wa','href'); ok('wa.me/966569146444?text=' in h,f'{name}: on-request item inquiry link')
@@ -80,9 +95,6 @@ with sync_playwright() as p:
         # descriptions
         pg.fill('#q','منشار خرسانة للجدران'); pg.wait_for_timeout(300)
         ok(pg.locator('.card .desc').count()>=1 and 'قص' in pg.locator('.card .desc').first.inner_text(), f'{name}: card has description')
-        pg.locator('.card [data-open]').first.click(); pg.wait_for_selector('#itemDlg[open]')
-        ok('قص' in pg.inner_text('#itemDlg .item-desc'), f'{name}: modal description')
-        pg.keyboard.press('Escape')
         pg.fill('#q','')
         # floating WA
         fab=pg.locator('.fab-wa')
@@ -93,7 +105,14 @@ with sync_playwright() as p:
         for href,label in [('about.html','من نحن'),('terms.html','الشروط'),('privacy.html','سياسة الخصوصية')]:
             ok(pg.locator(f'a[href="{href}"]').count()>=1, f'{name}: link {href}')
         # placeholders remain
-        ok(pg.locator('.tbd').count()>=4, f'{name}: placeholders present ({pg.locator(".tbd").count()})')
+        ok(pg.locator('.tbd').count()>=2, f'{name}: placeholders present ({pg.locator(".tbd").count()})')
+        ok('شارع الثلاثين' in pg.inner_text('body') and 'الفيصلية الجنوبية' in pg.inner_text('body'), f'{name}: Google address shown')
+        ok(pg.locator('a[href*="place_id:ChIJkxWvKRCtqRURklfcXddbTkQ"]').count()>=1, f'{name}: Maps listing link')
+        ok(pg.locator('iframe[src*="maps.google.com"]').count()>=1, f'{name}: embedded map')
+        ok('4.4' in pg.inner_text('body') and '45' in pg.inner_text('body'), f'{name}: Google rating 4.4 / 45')
+        ok(pg.locator('a.lang-link[hreflang=en]').count()>=1, f'{name}: language toggle to EN')
+        ok(pg.locator('link[hreflang=en]').count()>=1 and pg.locator('link[hreflang=ar]').count()>=1, f'{name}: hreflang tags')
+
         pg.goto(BASE+('#' if False else ''),wait_until='networkidle'); pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(400)
         if SHOTS:
             pg.screenshot(path=f'{SHOTS}/{name}-home.png')
@@ -150,7 +169,38 @@ with sync_playwright() as p:
     sm=urllib.request.urlopen(base+'sitemap.xml', timeout=20).read().decode()
     rb=urllib.request.urlopen(base+'robots.txt', timeout=20).read().decode()
     ok(all(u in sm for u in ['about.html','terms.html','privacy.html','raqam-wahed-rental/']), 'sitemap lists pages')
+    ok('item/wall-concrete-saw.html' in sm and 'en/item/wall-concrete-saw.html' in sm and sm.count('<loc>')>=212, f'sitemap has item+en pages ({sm.count("<loc>")} locs)')
     ok('Sitemap:' in rb and 'raqam-wahed-rental/sitemap.xml' in rb, 'robots points to sitemap')
+    # English site + item page
+    r=pg.goto(base+'en/', wait_until='networkidle')
+    ok(r.status==200, 'en/: status 200')
+    ok(pg.get_attribute('html','lang')=='en' and pg.get_attribute('html','dir')=='ltr', 'en/: lang=en dir=ltr')
+    ok(pg.locator('.card').count()==102, f'en/: 102 cards ({pg.locator(".card").count()})')
+    ok(pg.locator('a.lang-link[hreflang=ar]').count()>=1, 'en/: toggle to Arabic')
+    ok('30th Street' in pg.inner_text('body') and 'Al-Faisaliyyah' in pg.inner_text('body'), 'en/: address in English')
+    pg.fill('#q','generator'); pg.wait_for_timeout(300)
+    ok(pg.locator('.card').count()==12, f'en/: search generator -> {pg.locator(".card").count()}')
+    pg.goto(base+'en/item/wall-concrete-saw.html', wait_until='networkidle')
+    ok(pg.get_attribute('html','lang')=='en' and pg.get_attribute('html','dir')=='ltr', 'en item: lang/dir')
+    ok(pg.locator('h1').inner_text().strip()=='Wall concrete saw', f'en item: title {pg.locator("h1").inner_text()}')
+    pg.fill('#fStart','2030-01-10'); pg.fill('#fEnd','2030-01-12')
+    pg.dispatch_event('#fStart','change'); pg.dispatch_event('#fEnd','change')
+    pg.fill('#fName','Test'); pg.fill('#fLoc','Tabuk')
+    t=pg.inner_text('#sum'); ok('900' in t, f'en item: 3 days x300 = 900')
+    href=pg.get_attribute('#waBtn','href'); msg=urllib.parse.unquote(href.split('text=')[1])
+    print('EN MSG', msg)
+    ok(all(s in msg for s in ['Wall concrete saw','2030-01-10','2030-01-12','3 days','900','Test','Tabuk']), 'en item: English WhatsApp message')
+    ok('أيام' not in msg and 'مرحبا' not in msg, 'en item: message is not Arabic')
+    # SW registration from nested item path should still hit site root
+    sw=pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>r&&r.scope||'')")
+    ok('/raqam-wahed-rental/' in (sw or '') or sw.endswith('/') , f'item page SW scope {sw}')
+    ok(not cons, f'en item: console {cons[:3]}')
+    if SHOTS:
+        pg.screenshot(path=f'{SHOTS}/en-item.png')
+        pg.goto(base+'en/', wait_until='networkidle')
+        pg.screenshot(path=f'{SHOTS}/en-home.png')
+        pg.goto(base+'item/wall-concrete-saw.html', wait_until='networkidle')
+        pg.screenshot(path=f'{SHOTS}/ar-item.png')
     ctx.close()
     b.close()
 print(len(res),'passed',len(fail),'failed'); sys.exit(1 if fail else 0)

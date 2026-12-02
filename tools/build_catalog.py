@@ -3,6 +3,7 @@ from pathlib import Path
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from descriptions import DESC
+from en_items import EN, CAT_EN
 raw=[i for i in json.load(open('tools/raw_items.json')) if i['cat']]
 dl=json.load(open('tools/dl.json'))
 CAT={
@@ -41,10 +42,10 @@ for n,i in enumerate(raw):
         except Exception: imgmap[h]=None
     img=imgmap[h]
     name=NAME_FIX.get(i['name'],i['name'])
-    desc=DESC[name]
-    items.append({'id':len(items)+1,'name':name,'cat':CAT[amap[n]],'price':price,'img':img,'desc':desc})
+    desc=DESC[name]; en=EN[name]
+    items.append({'id':len(items)+1,'name':name,'nameEn':en['name'],'slug':en['slug'],'cat':CAT[amap[n]],'catEn':CAT_EN[CAT[amap[n]]],'price':price,'img':img,'desc':desc,'descEn':en['desc']})
 order=list(CAT.values())
-cats=[{'name':c,'count':sum(1 for x in items if x['cat']==c)} for c in order]
+cats=[{'name':c,'nameEn':CAT_EN[c],'count':sum(1 for x in items if x['cat']==c)} for c in order]
 print(cats)
 js='window.CATALOG='+json.dumps({'categories':cats,'items':items},ensure_ascii=False,separators=(',',':'))+';'
 open('assets/catalog.js','w').write(js)

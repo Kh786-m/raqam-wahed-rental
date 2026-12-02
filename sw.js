@@ -1,11 +1,16 @@
 /* Offline shell for رقم واحد. CSS/JS/HTML: network first. Images/fonts: cache first. */
-const CACHE = 'rw-shell-v2';
+const CACHE = 'rw-shell-v3';
 const SHELL = [
   './',
   './index.html',
   './about.html',
   './terms.html',
   './privacy.html',
+  './en/',
+  './en/index.html',
+  './en/about.html',
+  './en/terms.html',
+  './en/privacy.html',
   './assets/style.css',
   './assets/app.js',
   './assets/pwa.js',

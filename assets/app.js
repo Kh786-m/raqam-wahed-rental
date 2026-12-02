@@ -1,10 +1,82 @@
 (function(){
 'use strict';
 var WA='966569146444', DELIVERY=100, OPRATE=0.5;
+var LANG=document.documentElement.lang==='en'?'en':'ar';
+var ROOT=(document.body&&document.body.dataset.root)||'./';
+if(!/\/$/.test(ROOT)) ROOT+='/';
+var ASSET=(document.body&&document.body.dataset.asset)||(ROOT+'assets/');
+if(!/\/$/.test(ASSET)) ASSET+='/';
 var DATA=window.CATALOG, ITEMS=DATA.items, CATS=DATA.categories;
-var BYID={}; ITEMS.forEach(function(i){BYID[i.id]=i;});
+var BYID={}, BYSLUG={};
+ITEMS.forEach(function(i){BYID[i.id]=i; BYSLUG[i.slug]=i;});
 var $=function(s,r){return (r||document).querySelector(s);};
+var I={
+ar:{
+  all:'الكل', allEquip:'كل المعدات', equipWord:'معدة', currency:'ر.س', perDay:'ر.س / اليوم', perDayShort:'ر.س/يوم',
+  priceOnReq:'السعر حسب الطلب', calcOrder:'احسب واطلب', addCart:'أضف للسلة', askPrice:'اسأل عن السعر',
+  askPriceWa:'اسأل عن السعر عبر واتساب', orderWa:'اطلب عبر واتساب',
+  from:'من تاريخ', to:'إلى تاريخ', name:'الاسم', loc:'الموقع / الحي', namePh:'اسمك', locPh:'مثال: تبوك، حي …',
+  noStore:'لا نحفظ بياناتك في الموقع — تُرسل فقط ضمن رسالة واتساب.',
+  delivery:'توصيل للموقع (+'+DELIVERY+' ر.س)', deliveryCart:'توصيل للموقع (+'+DELIVERY+' ر.س للطلب)',
+  deliveryLine:'توصيل للموقع', operator:'مشغّل معدة (+50% من الإيجار)', operatorShort:'مع مشغّل',
+  operatorFee:'مشغّل (+50%)', total:'الإجمالي التقديري', rent:'الإيجار', rentN:'إيجار {n} معدات',
+  dateNeed:'اختر تاريخ البداية والنهاية.', datePast:'تاريخ البداية لا يمكن أن يكون في الماضي.',
+  dateOrder:'تاريخ النهاية يجب أن يكون بعد البداية أو نفس اليوم.',
+  inCart:'المعدة موجودة في السلة', added:'أُضيفت إلى السلة', cartTitle:'سلة الطلب',
+  cartEmpty:'السلة فارغة. أضف معدات من القائمة ثم أرسل الطلب عبر واتساب.', browse:'تصفّح المعدات',
+  clearCart:'تفريغ السلة', remove:'إزالة', close:'إغلاق',
+  crewHint:'هذه الخدمة (معدة + عامل) تُسعَّر حسب الموقع والمدة. اسألنا عبر واتساب للحصول على عرض سعر.',
+  emptySearch:'ما لقينا معدة بهذا الاسم.', emptyWa:'مرحباً، أبحث عن معدة: {q} — هل تتوفر لديكم؟',
+  waHello:'مرحباً، أرغب بطلب تأجير من «رقم واحد | تأجير المعدات»:',
+  waFrom:'من: ', waTo:'  إلى: ', waDeliv:'التوصيل للموقع: ', yes:'نعم (+'+DELIVERY+' ر.س)', no:'لا',
+  waOp:'أجرة المشغّل: ', waTotal:'الإجمالي التقديري: ', waName:'الاسم: ', waLoc:'الموقع: ',
+  waInquiry:'مرحباً، أرغب بالاستفسار عن سعر وتوفّر: {name} (قسم: {cat})',
+  share:'شارك', shareCopy:'نسخ الرابط', shareWa:'مشاركة عبر واتساب', shareCopied:'تم نسخ الرابط',
+  shareFail:'ما قدرنا ننسخ الرابط', shareText:'{name} — للإيجار في تبوك من رقم واحد لتأجير المعدات',
+  detailsOf:'تفاصيل ', back:'العودة إلى المعدات', related:'معدات مشابهة',
+  day1:'يوم واحد', day2:'يومان', days3:'{n} أيام', daysN:'{n} يوم',
+  withOp:' (مع مشغّل)'
+},
+en:{
+  all:'All', allEquip:'All equipment', equipWord:'items', currency:'SAR', perDay:'SAR / day', perDayShort:'SAR/day',
+  priceOnReq:'Price on request', calcOrder:'Calculate & order', addCart:'Add to cart', askPrice:'Ask for a price',
+  askPriceWa:'Ask for a price on WhatsApp', orderWa:'Order via WhatsApp',
+  from:'From', to:'To', name:'Name', loc:'Location / district', namePh:'Your name', locPh:'e.g. Tabuk, district…',
+  noStore:'We do not store your details on this site — they are sent only in the WhatsApp message.',
+  delivery:'Site delivery (+'+DELIVERY+' SAR)', deliveryCart:'Site delivery (+'+DELIVERY+' SAR per order)',
+  deliveryLine:'Site delivery', operator:'Equipment operator (+50% of rental)', operatorShort:'With operator',
+  operatorFee:'Operator (+50%)', total:'Estimated total', rent:'Rental', rentN:'Rental of {n} items',
+  dateNeed:'Choose a start and end date.', datePast:'The start date cannot be in the past.',
+  dateOrder:'The end date must be on or after the start date.',
+  inCart:'This item is already in the cart', added:'Added to cart', cartTitle:'Order cart',
+  cartEmpty:'Your cart is empty. Add equipment from the list, then send the order on WhatsApp.', browse:'Browse equipment',
+  clearCart:'Empty cart', remove:'Remove', close:'Close',
+  crewHint:'This service (equipment + operator) is priced by location and duration. Ask us on WhatsApp for a quote.',
+  emptySearch:'No equipment matched that search.', emptyWa:'Hello, I am looking for: {q} — do you have it available?',
+  waHello:'Hello, I would like to rent from “Raqam Wahed | Equipment Rental”:',
+  waFrom:'From: ', waTo:'  To: ', waDeliv:'Site delivery: ', yes:'Yes (+'+DELIVERY+' SAR)', no:'No',
+  waOp:'Operator fee: ', waTotal:'Estimated total: ', waName:'Name: ', waLoc:'Location: ',
+  waInquiry:'Hello, I would like to ask about the price and availability of: {name} (category: {cat})',
+  share:'Share', shareCopy:'Copy link', shareWa:'Share on WhatsApp', shareCopied:'Link copied',
+  shareFail:'Could not copy the link', shareText:'{name} — for rent in Tabuk from Raqam Wahed Equipment Rental',
+  detailsOf:'Details: ', back:'Back to equipment', related:'Similar equipment',
+  day1:'1 day', day2:'2 days', days3:'{n} days', daysN:'{n} days',
+  withOp:' (with operator)'
+}
+};
+function t(k, vars){
+  var s=(I[LANG]&&I[LANG][k])||I.ar[k]||k;
+  if(vars) Object.keys(vars).forEach(function(v){s=s.replace('{'+v+'}',vars[v]);});
+  return s;
+}
+function itemName(it){return LANG==='en'?(it.nameEn||it.name):it.name;}
+function itemDesc(it){return LANG==='en'?(it.descEn||it.desc):it.desc;}
+function itemCat(it){return LANG==='en'?(it.catEn||it.cat):it.cat;}
+function catName(c){return LANG==='en'?(c.nameEn||c.name):c.name;}
+function itemHref(it){return ROOT+(LANG==='en'?'en/':'')+'item/'+it.slug+'.html';}
+
 var PH='<div class="ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg></div>';
+window.__PH=PH;
 
 function pad(n){return (n<10?'0':'')+n;}
 function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
@@ -13,7 +85,6 @@ var S={cat:'all',q:'',sort:'def',start:today,end:today,delivery:false,name:'',lo
 try{var sc=JSON.parse(sessionStorage.getItem('rw_cart')||'[]'); if(Array.isArray(sc)) S.cart=sc.filter(function(c){return BYID[c.id];});}catch(e){}
 function saveCart(){try{sessionStorage.setItem('rw_cart',JSON.stringify(S.cart));}catch(e){} updBadge();}
 
-/* ---- helpers ---- */
 function norm(s){return String(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');}
 function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-US');}
 function days(){
@@ -22,13 +93,18 @@ function days(){
   return Math.round((b-a)/86400000)+1;
 }
 function dateErr(){
-  if(!S.start||!S.end) return 'اختر تاريخ البداية والنهاية.';
-  if(S.start<today) return 'تاريخ البداية لا يمكن أن يكون في الماضي.';
-  if(S.end<S.start) return 'تاريخ النهاية يجب أن يكون بعد البداية أو نفس اليوم.';
+  if(!S.start||!S.end) return t('dateNeed');
+  if(S.start<today) return t('datePast');
+  if(S.end<S.start) return t('dateOrder');
   return '';
 }
-function dayWord(n){return n===1?'يوم واحد':n===2?'يومان':(n>=3&&n<=10?n+' أيام':n+' يوم');}
-function calc(list){ // list: [{item,op}]
+function dayWord(n){
+  if(n===1) return t('day1');
+  if(n===2) return t('day2');
+  if(LANG==='ar' && n>=3 && n<=10) return t('days3',{n:n});
+  return t('daysN',{n:n});
+}
+function calc(list){
   var d=days(), rent=0, op=0;
   list.forEach(function(e){ if(e.item.price==null) return; var r=e.item.price*d; rent+=r; if(e.op) op+=r*OPRATE; });
   var dl=(S.delivery&&list.length)?DELIVERY:0;
@@ -36,190 +112,152 @@ function calc(list){ // list: [{item,op}]
 }
 function imgHtml(it,eager){
   if(!it.img) return PH;
-  return '<img src="assets/img/'+it.img+'" alt="'+esc(it.name)+'" width="320" height="240" '+(eager?'':'loading="lazy" ')+'decoding="async" onerror="this.outerHTML=window.__PH">';
+  return '<img src="'+ASSET+'img/'+it.img+'" alt="'+esc(itemName(it))+'" width="320" height="240" '+(eager?'':'loading="lazy" ')+'decoding="async" onerror="this.outerHTML=window.__PH">';
 }
-window.__PH=PH;
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function waLink(msg){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(msg);}
-function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on');},2200);}
+function toast(msg){var el=$('#toast'); if(!el) return; el.textContent=msg; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.remove('on');},2200);}
 
-/* ---- messages ---- */
-function tail(){
-  return '\nالاسم: '+(S.name.trim()||'—')+'\nالموقع: '+(S.loc.trim()||'—');
-}
+function tail(){ return '\n'+t('waName')+(S.name.trim()||'—')+'\n'+t('waLoc')+(S.loc.trim()||'—'); }
 function msgOrder(list){
-  var c=calc(list), L=['مرحباً، أرغب بطلب تأجير من «رقم واحد | تأجير المعدات»:',''];
+  var c=calc(list), L=[t('waHello'),''];
   list.forEach(function(e){
-    L.push('• '+e.item.name+' — '+fmt(e.item.price)+' ر.س/يوم'+(e.op?' (مع مشغّل)':''));
+    L.push('• '+itemName(e.item)+' — '+fmt(e.item.price)+' '+t('perDayShort')+(e.op?t('withOp'):''));
   });
   L.push('');
-  L.push('من: '+S.start+'  إلى: '+S.end+'  ('+dayWord(c.days)+')');
-  L.push('التوصيل للموقع: '+(S.delivery?'نعم (+'+DELIVERY+' ر.س)':'لا'));
-  if(c.op) L.push('أجرة المشغّل: '+fmt(c.op)+' ر.س');
-  L.push('الإجمالي التقديري: '+fmt(c.total)+' ر.س');
+  L.push(t('waFrom')+S.start+t('waTo')+S.end+'  ('+dayWord(c.days)+')');
+  L.push(t('waDeliv')+(S.delivery?t('yes'):t('no')));
+  if(c.op) L.push(t('waOp')+fmt(c.op)+' '+t('currency'));
+  L.push(t('waTotal')+fmt(c.total)+' '+t('currency'));
   return L.join('\n')+'\n'+tail();
 }
-function msgInquiry(it){
-  return 'مرحباً، أرغب بالاستفسار عن سعر وتوفّر: '+it.name+' (قسم: '+it.cat+')'+'\n'+tail();
+function msgInquiry(it){ return t('waInquiry',{name:itemName(it),cat:itemCat(it)})+'\n'+tail(); }
+
+var si=$('#statItems'), scn=$('#statCats');
+if(si) si.textContent=ITEMS.length;
+if(scn) scn.textContent=CATS.length;
+function updBadge(){
+  var a=$('#cartCount'), b=$('#cartCount2');
+  if(a) a.textContent=S.cart.length;
+  if(b) b.textContent=S.cart.length;
 }
 
-/* ---- header counts ---- */
-$('#statItems').textContent=ITEMS.length;
-$('#statCats').textContent=CATS.length;
-function updBadge(){$('#cartCount').textContent=S.cart.length;$('#cartCount2').textContent=S.cart.length;}
-
-/* ---- chips ---- */
-var chipsEl=$('#chips');
-function renderChips(){
-  var h='<button class="chip" role="tab" data-c="all" aria-selected="'+(S.cat==='all')+'">الكل<small>'+ITEMS.length+'</small></button>';
-  CATS.forEach(function(c){h+='<button class="chip" role="tab" data-c="'+esc(c.name)+'" aria-selected="'+(S.cat===c.name)+'">'+esc(c.name)+'<small>'+c.count+'</small></button>';});
-  chipsEl.innerHTML=h;
-}
-chipsEl.addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;S.cat=b.dataset.c;renderChips();renderGrid();var s=$('.chip[aria-selected=true]');if(s&&s.scrollIntoView)s.scrollIntoView({inline:'center',block:'nearest'});});
-$('#chipPrev').addEventListener('click',function(){chipsEl.scrollBy({left:240,behavior:'smooth'});});
-$('#chipNext').addEventListener('click',function(){chipsEl.scrollBy({left:-240,behavior:'smooth'});});
-
-/* ---- grid ---- */
+/* ---- catalog ---- */
+var chipsEl=$('#chips'), gridEl=$('#grid');
 function filtered(){
-  var q=norm(S.q.trim()), r=ITEMS.filter(function(i){return (S.cat==='all'||i.cat===S.cat)&&(!q||norm(i.name+' '+i.cat+' '+(i.desc||'')).indexOf(q)>-1);});
+  var q=norm(S.q.trim()), r=ITEMS.filter(function(i){
+    if(S.cat!=='all' && i.cat!==S.cat) return false;
+    if(!q) return true;
+    return norm([i.name,i.nameEn,i.cat,i.catEn,i.desc,i.descEn].join(' ')).indexOf(q)>-1;
+  });
   if(S.sort==='asc'||S.sort==='desc'){
     var k=S.sort==='asc'?1:-1;
     r=r.slice().sort(function(a,b){
       if(a.price==null&&b.price==null)return 0; if(a.price==null)return 1; if(b.price==null)return -1;
-      return k*(a.price-b.price);});
+      return k*(a.price-b.price);
+    });
   }
   return r;
 }
+function renderChips(){
+  if(!chipsEl) return;
+  var h='<button class="chip" role="tab" data-c="all" aria-selected="'+(S.cat==='all')+'">'+t('all')+'<small>'+ITEMS.length+'</small></button>';
+  CATS.forEach(function(c){h+='<button class="chip" role="tab" data-c="'+esc(c.name)+'" aria-selected="'+(S.cat===c.name)+'">'+esc(catName(c))+'<small>'+c.count+'</small></button>';});
+  chipsEl.innerHTML=h;
+}
 function renderGrid(){
+  if(!gridEl) return;
   var r=filtered(), h='';
   r.forEach(function(it,ix){
-    var priced=it.price!=null;
-    h+='<article class="card" data-id="'+it.id+'"><button class="card-img" type="button" data-open="'+it.id+'" aria-label="تفاصيل '+esc(it.name)+'">'+imgHtml(it,ix<4)+'</button>'+
-      '<div class="card-b"><h3>'+esc(it.name)+'</h3><span class="tag">'+esc(it.cat)+'</span>'+(it.desc?'<p class="desc">'+esc(it.desc)+'</p>':'')+
-      (priced?'<div class="price"><b>'+fmt(it.price)+'</b><span>ر.س / اليوم</span></div>':'<div class="price req"><b>السعر حسب الطلب</b></div>')+
-      '<div class="card-act">'+(priced?'<button class="btn btn-primary" type="button" data-open="'+it.id+'">احسب واطلب</button><button class="btn" type="button" data-add="'+it.id+'">أضف للسلة</button>'
-        :'<a class="btn btn-wa" target="_blank" rel="noopener" href="'+waLink(msgInquiry(it))+'">اسأل عن السعر</a>')+'</div></div></article>';
+    var priced=it.price!=null, href=itemHref(it);
+    h+='<article class="card" data-id="'+it.id+'"><a class="card-img" href="'+href+'" aria-label="'+esc(t('detailsOf')+itemName(it))+'">'+imgHtml(it,ix<4)+'</a>'+
+      '<div class="card-b"><h3><a href="'+href+'">'+esc(itemName(it))+'</a></h3><span class="tag">'+esc(itemCat(it))+'</span>'+(itemDesc(it)?'<p class="desc">'+esc(itemDesc(it))+'</p>':'')+
+      (priced?'<div class="price"><b>'+fmt(it.price)+'</b><span>'+t('perDay')+'</span></div>':'<div class="price req"><b>'+t('priceOnReq')+'</b></div>')+
+      '<div class="card-act">'+(priced?'<a class="btn btn-primary" href="'+href+'#order">'+t('calcOrder')+'</a><button class="btn" type="button" data-add="'+it.id+'">'+t('addCart')+'</button>'
+        :'<a class="btn btn-wa" target="_blank" rel="noopener" href="'+waLink(msgInquiry(it))+'">'+t('askPrice')+'</a>')+'</div></div></article>';
   });
-  $('#grid').innerHTML=h;
-  $('#count').textContent=(S.cat==='all'?'كل المعدات':S.cat)+' — '+r.length+' معدة';
-  var em=$('#empty'); em.hidden=r.length>0;
-  if(!r.length) $('#emptyWa').href=waLink('مرحباً، أبحث عن معدة: '+S.q.trim()+' — هل تتوفر لديكم؟');
+  gridEl.innerHTML=h;
+  var cnt=$('#count');
+  if(cnt) cnt.textContent=(S.cat==='all'?t('allEquip'):itemCat({cat:S.cat,catEn:(CATS.filter(function(c){return c.name===S.cat;})[0]||{}).nameEn}))+' — '+r.length+(LANG==='en'?' '+t('equipWord'):' '+t('equipWord'));
+  var em=$('#empty'); if(em) em.hidden=r.length>0;
+  var ew=$('#emptyWa'); if(ew&&!r.length) ew.href=waLink(t('emptyWa',{q:S.q.trim()}));
 }
-$('#grid').addEventListener('click',function(e){
-  var o=e.target.closest('[data-open]'); if(o){openItem(+o.dataset.open);return;}
-  var a=e.target.closest('[data-add]'); if(a){addToCart(+a.dataset.add,false);}
-});
-var qt; $('#q').addEventListener('input',function(e){clearTimeout(qt);var v=e.target.value;qt=setTimeout(function(){S.q=v;renderGrid();},120);});
-$('#sort').addEventListener('change',function(e){S.sort=e.target.value;renderGrid();});
+if(chipsEl){
+  chipsEl.addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;S.cat=b.dataset.c;renderChips();renderGrid();var s=$('.chip[aria-selected=true]');if(s&&s.scrollIntoView)s.scrollIntoView({inline:'center',block:'nearest'});});
+  var prev=$('#chipPrev'), next=$('#chipNext');
+  if(prev) prev.addEventListener('click',function(){chipsEl.scrollBy({left: LANG==='en'?-240:240,behavior:'smooth'});});
+  if(next) next.addEventListener('click',function(){chipsEl.scrollBy({left: LANG==='en'?240:-240,behavior:'smooth'});});
+}
+if(gridEl){
+  gridEl.addEventListener('click',function(e){
+    var a=e.target.closest('[data-add]'); if(a){addToCart(+a.dataset.add,false);}
+  });
+  var qt; var qel=$('#q'); if(qel) qel.addEventListener('input',function(e){clearTimeout(qt);var v=e.target.value;qt=setTimeout(function(){S.q=v;renderGrid();},120);});
+  var so=$('#sort'); if(so) so.addEventListener('change',function(e){S.sort=e.target.value;renderGrid();});
+}
 
-/* ---- cart ops ---- */
 function addToCart(id,op){
   var ex=S.cart.filter(function(c){return c.id===id;})[0];
-  if(ex){ex.op=op||ex.op; toast('المعدة موجودة في السلة');}
-  else{S.cart.push({id:id,op:!!op}); toast('أُضيفت إلى السلة');}
+  if(ex){ex.op=op||ex.op; toast(t('inCart'));}
+  else{S.cart.push({id:id,op:!!op}); toast(t('added'));}
   saveCart();
 }
 
-/* ---- shared form snippets ---- */
 function datesHtml(){
-  return '<div class="two"><label class="field">من تاريخ<input type="date" id="fStart" min="'+today+'" value="'+S.start+'"></label>'+
-    '<label class="field">إلى تاريخ<input type="date" id="fEnd" min="'+today+'" value="'+S.end+'"></label></div>'+
+  return '<div class="two"><label class="field">'+t('from')+'<input type="date" id="fStart" min="'+today+'" value="'+S.start+'"></label>'+
+    '<label class="field">'+t('to')+'<input type="date" id="fEnd" min="'+today+'" value="'+S.end+'"></label></div>'+
     '<p class="err" id="dErr" role="alert"></p>';
 }
 function whoHtml(){
-  return '<div class="two"><label class="field">الاسم<input type="text" id="fName" autocomplete="name" value="'+esc(S.name)+'" placeholder="اسمك"></label>'+
-    '<label class="field">الموقع / الحي<input type="text" id="fLoc" autocomplete="off" value="'+esc(S.loc)+'" placeholder="مثال: تبوك، حي …"></label></div>'+
-    '<p class="hint">لا نحفظ بياناتك في الموقع — تُرسل فقط ضمن رسالة واتساب.</p>';
+  return '<div class="two"><label class="field">'+t('name')+'<input type="text" id="fName" autocomplete="name" value="'+esc(S.name)+'" placeholder="'+esc(t('namePh'))+'"></label>'+
+    '<label class="field">'+t('loc')+'<input type="text" id="fLoc" autocomplete="off" value="'+esc(S.loc)+'" placeholder="'+esc(t('locPh'))+'"></label></div>'+
+    '<p class="hint">'+t('noStore')+'</p>';
 }
 function bindShared(root,onChange){
   var s=$('#fStart',root),e=$('#fEnd',root),n=$('#fName',root),l=$('#fLoc',root),d=$('#fDel',root);
-  s.addEventListener('change',function(){S.start=s.value; if(S.end<S.start){S.end=S.start;e.value=S.end;} onChange();});
-  e.addEventListener('change',function(){S.end=e.value;onChange();});
-  n.addEventListener('input',function(){S.name=n.value;onChange();});
-  l.addEventListener('input',function(){S.loc=l.value;onChange();});
-  d.addEventListener('change',function(){S.delivery=d.checked;onChange();});
+  if(s) s.addEventListener('change',function(){S.start=s.value; if(S.end<S.start){S.end=S.start; if(e) e.value=S.end;} onChange();});
+  if(e) e.addEventListener('change',function(){S.end=e.value;onChange();});
+  if(n) n.addEventListener('input',function(){S.name=n.value;onChange();});
+  if(l) l.addEventListener('input',function(){S.loc=l.value;onChange();});
+  if(d) d.addEventListener('change',function(){S.delivery=d.checked;onChange();});
 }
 function sumHtml(c,pricedCount){
-  return '<div>'+(pricedCount>1?'إيجار '+pricedCount+' معدات':'الإيجار')+' × '+dayWord(c.days)+'<span>'+fmt(c.rent)+' ر.س</span></div>'+
-    (c.op?'<div>مشغّل (+50%)<span>'+fmt(c.op)+' ر.س</span></div>':'')+
-    (S.delivery?'<div>توصيل للموقع<span>'+fmt(c.delivery)+' ر.س</span></div>':'')+
-    '<div class="tot"><span>الإجمالي التقديري</span><span>'+fmt(c.total)+' ر.س</span></div>';
+  return '<div>'+(pricedCount>1?t('rentN',{n:pricedCount}):t('rent'))+' × '+dayWord(c.days)+'<span>'+fmt(c.rent)+' '+t('currency')+'</span></div>'+
+    (c.op?'<div>'+t('operatorFee')+'<span>'+fmt(c.op)+' '+t('currency')+'</span></div>':'')+
+    (S.delivery?'<div>'+t('deliveryLine')+'<span>'+fmt(c.delivery)+' '+t('currency')+'</span></div>':'')+
+    '<div class="tot"><span>'+t('total')+'</span><span>'+fmt(c.total)+' '+t('currency')+'</span></div>';
 }
 
-/* ---- item dialog ---- */
-var dlg=$('#itemDlg'), cdlg=$('#cartDlg');
-function openItem(id){
-  var it=BYID[id]; if(!it) return; S.cur=it; S.curOp=false;
-  var priced=it.price!=null;
-  var body='<button class="dlg-x" type="button" aria-label="إغلاق" data-close>×</button><div class="d-body"><div class="d-img">'+imgHtml(it,true)+'</div><div class="d-main">'+
-    '<div><span class="tag">'+esc(it.cat)+'</span><h2 id="itemTitle">'+esc(it.name)+'</h2></div>'+
-    (it.desc?'<p class="item-desc">'+esc(it.desc)+'</p>':'')+
-    (priced?'<div class="price"><b>'+fmt(it.price)+'</b><span>ر.س / اليوم</span></div>':'<div class="price req"><b>السعر حسب الطلب</b></div>');
-  if(priced){
-    body+='<div class="form-g">'+datesHtml()+
-      '<label class="chk"><input type="checkbox" id="fDel"'+(S.delivery?' checked':'')+'> توصيل للموقع (+'+DELIVERY+' ر.س)</label>'+
-      '<label class="chk"><input type="checkbox" id="fOp"> مشغّل معدة (+50% من الإيجار)</label>'+
-      whoHtml()+'</div><div class="sum" id="sum" aria-live="polite"></div>'+
-      '<div class="d-act"><a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">اطلب عبر واتساب</a><button class="btn" type="button" id="addBtn">أضف للسلة</button></div>';
-  }else{
-    body+='<p class="hint">هذه الخدمة (معدة + عامل) تُسعَّر حسب الموقع والمدة. اسألنا عبر واتساب للحصول على عرض سعر.</p><div class="form-g">'+whoHtml().replace(/<p class="hint">.*?<\/p>/,'')+'</div>'+
-      '<div class="d-act"><a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">اسأل عن السعر عبر واتساب</a></div>';
-  }
-  body+='</div></div>';
-  dlg.innerHTML=body;
-  var upd=function(){
-    var op=$('#fOp',dlg); S.curOp=op?op.checked:false;
-    if(priced){
-      var err=dateErr(); $('#dErr',dlg).textContent=err;
-      var c=calc([{item:it,op:S.curOp}]); $('#sum',dlg).innerHTML=sumHtml(c,1);
-      var w=$('#waBtn',dlg); if(err){w.removeAttribute('href');w.setAttribute('aria-disabled','true');w.style.opacity=.5;w.style.pointerEvents='none';}
-      else{w.href=waLink(msgOrder([{item:it,op:S.curOp}]));w.removeAttribute('aria-disabled');w.style.opacity='';w.style.pointerEvents='';}
-    }else{ $('#waBtn',dlg).href=waLink(msgInquiry(it)); }
-  };
-  if(priced){
-    bindShared(dlg,upd); $('#fOp',dlg).addEventListener('change',upd);
-    $('#addBtn',dlg).addEventListener('click',function(){addToCart(it.id,S.curOp);});
-  }else{
-    $('#fName',dlg).addEventListener('input',function(e){S.name=e.target.value;upd();});
-    $('#fLoc',dlg).addEventListener('input',function(e){S.loc=e.target.value;upd();});
-  }
-  upd();
-  if(!dlg.open) dlg.showModal();
-  try{history.replaceState(null,'','#item-'+id);}catch(e){}
-}
-dlg.addEventListener('click',function(e){if(e.target===dlg||e.target.closest('[data-close]'))dlg.close();});
-dlg.addEventListener('close',function(){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}});
-
-/* ---- cart dialog ---- */
+/* ---- cart ---- */
+var cdlg=$('#cartDlg');
 function openCart(){
-  var h='<button class="dlg-x" type="button" aria-label="إغلاق" data-close>×</button><div class="cart-in"><h2 class="cart-h" id="cartTitle">سلة الطلب</h2>';
+  if(!cdlg) return;
+  var h='<button class="dlg-x" type="button" aria-label="'+t('close')+'" data-close>×</button><div class="cart-in"><h2 class="cart-h" id="cartTitle">'+t('cartTitle')+'</h2>';
   h+='<div id="cartBody"></div></div>';
   cdlg.innerHTML=h; renderCartBody(true);
   if(!cdlg.open) cdlg.showModal();
 }
-function renderCartBody(full){
-  var b=$('#cartBody',cdlg);
-  if(!S.cart.length){b.innerHTML='<p class="hint">السلة فارغة. أضف معدات من القائمة ثم أرسل الطلب عبر واتساب.</p><div class="d-act"><button class="btn btn-primary" type="button" data-close>تصفّح المعدات</button></div>';return;}
-  if(full||!$('#cartList',cdlg)){
-    b.innerHTML='<ul class="cart-list" id="cartList"></ul><div class="form-g">'+datesHtml()+
-      '<label class="chk"><input type="checkbox" id="fDel"'+(S.delivery?' checked':'')+'> توصيل للموقع (+'+DELIVERY+' ر.س للطلب)</label>'+whoHtml()+'</div>'+
-      '<div class="sum" id="sum" aria-live="polite"></div><div class="d-act"><a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">اطلب عبر واتساب</a><button class="btn btn-ghost" type="button" id="clearBtn">تفريغ السلة</button></div>';
-    bindShared(b,updCart);
-    $('#clearBtn',b).addEventListener('click',function(){S.cart=[];saveCart();renderCartBody(true);});
-    $('#cartList',b).addEventListener('click',function(e){
-      var r=e.target.closest('[data-rm]'); if(r){S.cart=S.cart.filter(function(c){return c.id!==+r.dataset.rm;});saveCart();renderCartBody(true);}
-    });
-    $('#cartList',b).addEventListener('change',function(e){
-      var o=e.target.closest('[data-op]'); if(o){var c=S.cart.filter(function(x){return x.id===+o.dataset.op;})[0];if(c){c.op=o.checked;saveCart();updCart();}}
-    });
-  }
+function renderCartBody(){
+  var b=$('#cartBody',cdlg); if(!b) return;
+  if(!S.cart.length){b.innerHTML='<p class="hint">'+t('cartEmpty')+'</p><div class="d-act"><a class="btn btn-primary" href="'+ROOT+(LANG==='en'?'en/':'')+'#catalog" data-close>'+t('browse')+'</a></div>';return;}
+  b.innerHTML='<ul class="cart-list" id="cartList"></ul><div class="form-g">'+datesHtml()+
+    '<label class="chk"><input type="checkbox" id="fDel"'+(S.delivery?' checked':'')+'> '+t('deliveryCart')+'</label>'+whoHtml()+'</div>'+
+    '<div class="sum" id="sum" aria-live="polite"></div><div class="d-act"><a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">'+t('orderWa')+'</a><button class="btn btn-ghost" type="button" id="clearBtn">'+t('clearCart')+'</button></div>';
+  bindShared(b,updCart);
+  $('#clearBtn',b).addEventListener('click',function(){S.cart=[];saveCart();renderCartBody();});
+  $('#cartList',b).addEventListener('click',function(e){
+    var r=e.target.closest('[data-rm]'); if(r){S.cart=S.cart.filter(function(c){return c.id!==+r.dataset.rm;});saveCart();renderCartBody();}
+  });
+  $('#cartList',b).addEventListener('change',function(e){
+    var o=e.target.closest('[data-op]'); if(o){var c=S.cart.filter(function(x){return x.id===+o.dataset.op;})[0];if(c){c.op=o.checked;saveCart();updCart();}}
+  });
   var li='';
   S.cart.forEach(function(c){var it=BYID[c.id];
-    li+='<li><div>'+imgHtml(it,true)+'</div><div><b>'+esc(it.name)+'</b><small>'+fmt(it.price)+' ر.س/يوم</small><label class="chk"><input type="checkbox" data-op="'+it.id+'"'+(c.op?' checked':'')+'> مع مشغّل</label></div><button class="rm" type="button" data-rm="'+it.id+'" aria-label="إزالة '+esc(it.name)+'">×</button></li>';});
+    li+='<li><div>'+imgHtml(it,true)+'</div><div><b>'+esc(itemName(it))+'</b><small>'+fmt(it.price)+' '+t('perDayShort')+'</small><label class="chk"><input type="checkbox" data-op="'+it.id+'"'+(c.op?' checked':'')+'> '+t('operatorShort')+'</label></div><button class="rm" type="button" data-rm="'+it.id+'" aria-label="'+t('remove')+' '+esc(itemName(it))+'">×</button></li>';});
   $('#cartList',b).innerHTML=li; updCart();
 }
 function updCart(){
-  var b=$('#cartBody',cdlg); if(!$('#sum',b)) return;
+  var b=$('#cartBody',cdlg); if(!b||!$('#sum',b)) return;
   var list=S.cart.map(function(c){return {item:BYID[c.id],op:c.op};});
   var err=dateErr(); $('#dErr',b).textContent=err;
   $('#sum',b).innerHTML=sumHtml(calc(list),list.length);
@@ -227,12 +265,95 @@ function updCart(){
   if(err){w.removeAttribute('href');w.style.opacity=.5;w.style.pointerEvents='none';}
   else{w.href=waLink(msgOrder(list));w.style.opacity='';w.style.pointerEvents='';}
 }
-cdlg.addEventListener('click',function(e){if(e.target===cdlg||e.target.closest('[data-close]'))cdlg.close();});
-$('#openCart').addEventListener('click',openCart);
-$('#openCart2').addEventListener('click',openCart);
+if(cdlg){
+  cdlg.addEventListener('click',function(e){if(e.target===cdlg||e.target.closest('[data-close]'))cdlg.close();});
+}
+var oc=$('#openCart'), oc2=$('#openCart2');
+if(oc) oc.addEventListener('click',openCart);
+if(oc2) oc2.addEventListener('click',openCart);
 
-/* ---- init ---- */
-renderChips(); renderGrid(); updBadge();
-if(/^#item-(\d+)$/.test(location.hash)){openItem(+RegExp.$1);}
-window.__rw={calc:calc,days:days,S:S};
+/* ---- item page calculator + share ---- */
+function fillOrderBox(box, it){
+  var priced=it.price!=null;
+  var html='';
+  if(priced){
+    html='<div class="form-g">'+datesHtml()+
+      '<label class="chk"><input type="checkbox" id="fDel"'+(S.delivery?' checked':'')+'> '+t('delivery')+'</label>'+
+      '<label class="chk"><input type="checkbox" id="fOp"> '+t('operator')+'</label>'+
+      whoHtml()+'</div><div class="sum" id="sum" aria-live="polite"></div>'+
+      '<div class="d-act"><a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">'+t('orderWa')+'</a><button class="btn" type="button" id="addBtn">'+t('addCart')+'</button></div>';
+  }else{
+    html='<p class="hint">'+t('crewHint')+'</p><div class="form-g">'+whoHtml()+'</div>'+
+      '<div class="d-act"><a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">'+t('askPriceWa')+'</a></div>';
+  }
+  box.innerHTML=html;
+  var upd=function(){
+    var op=$('#fOp',box); S.curOp=op?op.checked:false;
+    if(priced){
+      var err=dateErr(); var de=$('#dErr',box); if(de) de.textContent=err;
+      var c=calc([{item:it,op:S.curOp}]); var sm=$('#sum',box); if(sm) sm.innerHTML=sumHtml(c,1);
+      var w=$('#waBtn',box); if(!w) return;
+      if(err){w.removeAttribute('href');w.setAttribute('aria-disabled','true');w.style.opacity=.5;w.style.pointerEvents='none';}
+      else{w.href=waLink(msgOrder([{item:it,op:S.curOp}]));w.removeAttribute('aria-disabled');w.style.opacity='';w.style.pointerEvents='';}
+    }else{
+      var w2=$('#waBtn',box); if(w2) w2.href=waLink(msgInquiry(it));
+    }
+  };
+  bindShared(box,upd);
+  var op=$('#fOp',box); if(op) op.addEventListener('change',upd);
+  var ab=$('#addBtn',box); if(ab) ab.addEventListener('click',function(){addToCart(it.id,S.curOp);});
+  upd();
+}
+
+function setupShare(it){
+  var btn=$('#shareBtn'); if(!btn) return;
+  var url=location.href.split('#')[0];
+  var title=itemName(it);
+  var text=t('shareText',{name:title});
+  var menu=$('#shareMenu');
+  function showFallback(){
+    if(!menu){
+      menu=document.createElement('div'); menu.id='shareMenu'; menu.className='share-menu';
+      menu.innerHTML='<button type="button" id="copyLink" class="btn btn-ghost">'+t('shareCopy')+'</button>'+
+        '<a class="btn btn-wa" id="shareWa" target="_blank" rel="noopener">'+t('shareWa')+'</a>';
+      btn.parentNode.appendChild(menu);
+      $('#copyLink',menu).addEventListener('click',function(){
+        function ok(){toast(t('shareCopied'));}
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(url).then(ok).catch(function(){fallbackCopy();});
+        } else fallbackCopy();
+        function fallbackCopy(){
+          var ta=document.createElement('textarea'); ta.value=url; document.body.appendChild(ta); ta.select();
+          try{document.execCommand('copy'); ok();}catch(e){toast(t('shareFail'));}
+          ta.remove();
+        }
+      });
+    }
+    $('#shareWa',menu).href='https://wa.me/?text='+encodeURIComponent(text+'\n'+url);
+    menu.hidden=false;
+  }
+  btn.addEventListener('click',function(){
+    if(navigator.share){
+      navigator.share({title:title,text:text,url:url}).catch(function(){showFallback();});
+    } else showFallback();
+  });
+}
+
+var pageType=document.body.dataset.page;
+if(pageType==='item'){
+  var slug=document.body.dataset.slug;
+  var it=BYSLUG[slug];
+  var box=$('#orderBox');
+  if(it&&box) fillOrderBox(box,it);
+  if(it) setupShare(it);
+}
+
+if(gridEl){ renderChips(); renderGrid(); }
+updBadge();
+
+if(location.hash==='#catalog' && $('#catalog')) $('#catalog').scrollIntoView();
+if(location.hash==='#order' && $('#orderBox')) $('#orderBox').scrollIntoView({block:'start'});
+if(location.hash==='#contact' && $('#contact')) $('#contact').scrollIntoView();
+
+window.__rw={calc:calc,days:days,S:S,t:t,LANG:LANG};
 })();

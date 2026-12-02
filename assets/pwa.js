@@ -1,9 +1,15 @@
 (function(){
   'use strict';
   function rootUrl(){
+    var attr=document.body && document.body.dataset.root;
+    if(attr){
+      try{ var u=new URL(attr, location.href); if(!/\/$/.test(u.pathname)) u.pathname+='/'; return u.href; }catch(e){}
+    }
     var p=location.pathname;
-    if(/\/$/.test(p)) return location.origin+p;
-    return location.origin+p.replace(/\/[^/]*$/,'/');
+    p=p.replace(/\/en(?=\/|$)/,'');
+    p=p.replace(/\/item\/[^/]+$/,'/');
+    if(!/\/$/.test(p)) p=p.replace(/\/[^/]*$/,'/');
+    return location.origin+p;
   }
   if('serviceWorker' in navigator){
     window.addEventListener('load', function(){
