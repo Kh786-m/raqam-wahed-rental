@@ -1,5 +1,8 @@
-import json,re
+import json,re,sys
+from pathlib import Path
 from PIL import Image
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from descriptions import DESC
 raw=[i for i in json.load(open('tools/raw_items.json')) if i['cat']]
 dl=json.load(open('tools/dl.json'))
 CAT={
@@ -37,7 +40,9 @@ for n,i in enumerate(raw):
             else: imgmap[h]=None
         except Exception: imgmap[h]=None
     img=imgmap[h]
-    items.append({'id':len(items)+1,'name':NAME_FIX.get(i['name'],i['name']),'cat':CAT[amap[n]],'price':price,'img':img})
+    name=NAME_FIX.get(i['name'],i['name'])
+    desc=DESC[name]
+    items.append({'id':len(items)+1,'name':name,'cat':CAT[amap[n]],'price':price,'img':img,'desc':desc})
 order=list(CAT.values())
 cats=[{'name':c,'count':sum(1 for x in items if x['cat']==c)} for c in order]
 print(cats)

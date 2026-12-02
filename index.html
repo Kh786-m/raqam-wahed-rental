@@ -8,6 +8,11 @@
 <meta name="theme-color" content="#0f172a">
 <link rel="canonical" href="https://kh786-m.github.io/raqam-wahed-rental/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="رقم واحد">
+<meta name="mobile-web-app-capable" content="yes">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:site_name" content="رقم واحد | تأجير المعدات">
@@ -23,18 +28,19 @@
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"رقم واحد لتأجير المعدات","description":"تأجير معدات البناء والهدم والطاقة والسباكة في تبوك","telephone":"+966569146444","areaServed":"تبوك","address":{"@type":"PostalAddress","addressLocality":"تبوك","addressCountry":"SA"}}
 </script>
 </head>
-<body>
+<body class="has-bar">
 <a class="skip" href="#catalog">انتقل إلى المعدات</a>
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="#" aria-label="رقم واحد لتأجير المعدات">
+    <a class="brand" href="./" aria-label="رقم واحد لتأجير المعدات">
       <span class="logo" aria-hidden="true">١</span>
       <span class="brand-t"><b>رقم واحد</b><small>تأجير المعدات</small></span>
     </a>
     <nav class="top-nav" aria-label="روابط الموقع">
       <a href="#catalog">المعدات</a>
-      <a href="#terms">كيف نؤجّر</a>
+      <a href="about.html">من نحن</a>
+      <a href="terms.html">الشروط</a>
       <a href="#contact">تواصل معنا</a>
     </nav>
     <div class="top-act">
@@ -112,6 +118,11 @@
         <a class="btn btn-wa" href="https://wa.me/966569146444" target="_blank" rel="noopener">واتساب</a>
         <a class="btn btn-primary" href="tel:+966569146444" dir="ltr">0569146444</a>
       </div>
+      <nav class="foot-links" aria-label="صفحات الموقع">
+        <a href="about.html">من نحن</a>
+        <a href="terms.html">الشروط والأحكام</a>
+        <a href="privacy.html">سياسة الخصوصية</a>
+      </nav>
     </div>
     <dl class="info">
       <div><dt>المدينة</dt><dd>تبوك، المملكة العربية السعودية</dd></div>
@@ -130,11 +141,17 @@
   <button type="button" id="openCart2">السلة <span class="badge" id="cartCount2">0</span></button>
 </nav>
 
+<a class="fab-wa" href="https://wa.me/966569146444" target="_blank" rel="noopener" aria-label="مراسلة واتساب">
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M20 11.5A8.5 8.5 0 1 1 11.5 3 8.5 8.5 0 0 1 20 11.5zm-8.5 7.4a7.3 7.3 0 0 0 3.7-1l2.6.8-.8-2.5a7.3 7.3 0 1 0-5.5 2.7zm4-5.2c-.2-.1-1.3-.6-1.5-.7s-.3-.1-.5.1-.6.7-.7.8-.3.2-.5.1a6 6 0 0 1-1.8-1.1 6.6 6.6 0 0 1-1.2-1.5c-.1-.2 0-.4.1-.5l.3-.4.1-.2a.4.4 0 0 0 0-.4l-.7-1.7c-.2-.4-.4-.3-.5-.3h-.4a.8.8 0 0 0-.6.3 2.5 2.5 0 0 0-.8 1.9 4.3 4.3 0 0 0 .9 2.3 9.8 9.8 0 0 0 3.8 3.3 12 12 0 0 0 1.3.5 3.1 3.1 0 0 0 1.4.1 2.4 2.4 0 0 0 1.6-1.1 2 2 0 0 0 .1-1.1c-.1-.1-.3-.2-.5-.3z"/></svg>
+  <span>واتساب</span>
+</a>
+
 <dialog id="itemDlg" class="dlg" aria-labelledby="itemTitle"></dialog>
 <dialog id="cartDlg" class="dlg dlg-cart" aria-labelledby="cartTitle"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript><p class="wrap" style="padding:2rem">يلزم تفعيل جافاسكربت لعرض المعدات. للطلب تواصل واتساب: <a href="https://wa.me/966569146444">0569146444</a></p></noscript>
+<script src="assets/pwa.js" defer></script>
 <script src="assets/catalog.js"></script>
 <script src="assets/app.js"></script>
 </body>

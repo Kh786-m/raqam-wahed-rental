@@ -10,3 +10,8 @@ python3 tools/build_catalog.py   # يولّد assets/catalog.js وصور assets/
 ## ملاحظات
 - الصور مأخوذة من الموقع القديم (مصادر خارجية) — يُفضّل استبدالها بصور المعدات الخاصة.
 - حقول العنوان/الساعات/السجل التجاري/ضريبة القيمة المضافة موضوعة كـ «يُضاف لاحقاً» في `index.html`.
+
+## الصفحات والتطبيق
+- `about.html` من نحن، `terms.html` الشروط والأحكام، `privacy.html` سياسة الخصوصية.
+- يمكن تثبيت الموقع كتطبيق (PWA): `manifest.webmanifest` و`sw.js`.
+- الأوصاف القصيرة للمعدات في `tools/descriptions.py` ثم `python3 tools/build_catalog.py`.

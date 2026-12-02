@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kh786-m.github.io/raqam-wahed-rental/sitemap.xml

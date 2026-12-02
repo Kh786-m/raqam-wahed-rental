@@ -81,7 +81,7 @@ $('#chipNext').addEventListener('click',function(){chipsEl.scrollBy({left:-240,b
 
 /* ---- grid ---- */
 function filtered(){
-  var q=norm(S.q.trim()), r=ITEMS.filter(function(i){return (S.cat==='all'||i.cat===S.cat)&&(!q||norm(i.name+' '+i.cat).indexOf(q)>-1);});
+  var q=norm(S.q.trim()), r=ITEMS.filter(function(i){return (S.cat==='all'||i.cat===S.cat)&&(!q||norm(i.name+' '+i.cat+' '+(i.desc||'')).indexOf(q)>-1);});
   if(S.sort==='asc'||S.sort==='desc'){
     var k=S.sort==='asc'?1:-1;
     r=r.slice().sort(function(a,b){
@@ -95,7 +95,7 @@ function renderGrid(){
   r.forEach(function(it,ix){
     var priced=it.price!=null;
     h+='<article class="card" data-id="'+it.id+'"><button class="card-img" type="button" data-open="'+it.id+'" aria-label="تفاصيل '+esc(it.name)+'">'+imgHtml(it,ix<4)+'</button>'+
-      '<div class="card-b"><h3>'+esc(it.name)+'</h3><span class="tag">'+esc(it.cat)+'</span>'+
+      '<div class="card-b"><h3>'+esc(it.name)+'</h3><span class="tag">'+esc(it.cat)+'</span>'+(it.desc?'<p class="desc">'+esc(it.desc)+'</p>':'')+
       (priced?'<div class="price"><b>'+fmt(it.price)+'</b><span>ر.س / اليوم</span></div>':'<div class="price req"><b>السعر حسب الطلب</b></div>')+
       '<div class="card-act">'+(priced?'<button class="btn btn-primary" type="button" data-open="'+it.id+'">احسب واطلب</button><button class="btn" type="button" data-add="'+it.id+'">أضف للسلة</button>'
         :'<a class="btn btn-wa" target="_blank" rel="noopener" href="'+waLink(msgInquiry(it))+'">اسأل عن السعر</a>')+'</div></div></article>';
@@ -153,6 +153,7 @@ function openItem(id){
   var priced=it.price!=null;
   var body='<button class="dlg-x" type="button" aria-label="إغلاق" data-close>×</button><div class="d-body"><div class="d-img">'+imgHtml(it,true)+'</div><div class="d-main">'+
     '<div><span class="tag">'+esc(it.cat)+'</span><h2 id="itemTitle">'+esc(it.name)+'</h2></div>'+
+    (it.desc?'<p class="item-desc">'+esc(it.desc)+'</p>':'')+
     (priced?'<div class="price"><b>'+fmt(it.price)+'</b><span>ر.س / اليوم</span></div>':'<div class="price req"><b>السعر حسب الطلب</b></div>');
   if(priced){
     body+='<div class="form-g">'+datesHtml()+
