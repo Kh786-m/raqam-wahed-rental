@@ -171,7 +171,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .item-desc{margin:0;color:var(--ink2);font-size:15.5px;line-height:1.6}
 
 /* static pages */
-.page{padding:28px 0 48px;min-height:60vh}
+.page{padding:28px 0 96px;min-height:60vh}
 .prose{max-width:760px}
 .prose h1{margin:0 0 16px;font-size:clamp(26px,4vw,36px);line-height:1.3}
 .prose h2{margin:28px 0 10px;font-size:20px}
@@ -185,6 +185,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .fab-wa{position:fixed;inset-inline-end:16px;bottom:24px;z-index:35;display:inline-flex;align-items:center;gap:8px;background:var(--wa);color:#fff;text-decoration:none;font-weight:800;padding:12px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(21,128,61,.35);min-height:52px}
 .fab-wa:hover{filter:brightness(1.08)}
 body.has-bar .fab-wa{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+@media (max-width:820px){body.has-bar .fab-wa{display:none}} /* شريط التواصل السفلي يغني عنه */
 @media (min-width:821px){body.has-bar .fab-wa{bottom:24px}}
 
 /* install hint */
