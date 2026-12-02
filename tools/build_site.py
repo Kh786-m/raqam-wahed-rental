@@ -7,7 +7,9 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://kh786-m.github.io/raqam-wahed-rental"
 WA = "966569146444"
-PHONE_DISPLAY = "0569146444"  # WhatsApp/call already used on the original site
+PHONE_DISPLAY = "0569146444"  # WhatsApp / call
+PHONE2_DISPLAY = "0545444125"  # additional call number (Google Business listing)
+PHONE2 = "966545444125"
 # Official Google Business / Maps listing (kgmid /g/11ghnc3639, confirmed)
 MAPS_PLACE_ID = "ChIJkxWvKRCtqRURklfcXddbTkQ"
 MAPS_URL = f"https://www.google.com/maps/place/?q=place_id:{MAPS_PLACE_ID}"
@@ -63,7 +65,7 @@ UI = {
     city="المدينة", cityVal="تبوك، المملكة العربية السعودية",
     district="الحي / العنوان", hours="ساعات العمل", hoursVal="تُعرض ساعات العمل وتحديثاتها على صفحة خرائط Google.",
     hoursNote="عند مراجعة الصفحة ظهر أنها تُفتح يوم الخميس الساعة 6:00 ص، والجدول الأسبوعي الكامل على الخرائط.",
-    cr="السجل التجاري", vatId="الرقم الضريبي",
+    phone="هاتف", cr="السجل التجاري", vatId="الرقم الضريبي",
     plusCode="رمز Plus Code", mapsBtn="عرض على الخريطة", dirBtn="الاتجاهات",
     ratingLbl="تقييم جوجل", reviews="مراجعة", openMaps="صفحة النشاط على خرائط Google",
     copy="© 2026 رقم واحد لتأجير المعدات. جميع الحقوق محفوظة.",
@@ -112,7 +114,7 @@ UI = {
     city="City", cityVal="Tabuk, Saudi Arabia",
     district="District / address", hours="Working hours", hoursVal="Opening hours and any updates are shown on the Google Maps listing.",
     hoursNote="When we checked the listing, it showed Thursday opening at 6:00 a.m. See Google Maps for the full weekly schedule.",
-    cr="Commercial registration", vatId="VAT number",
+    phone="Phone", cr="Commercial registration", vatId="VAT number",
     plusCode="Plus Code", mapsBtn="View on the map", dirBtn="Directions",
     ratingLbl="Google rating", reviews="reviews", openMaps="Google Maps listing",
     copy="© 2026 Raqam Wahed Equipment Rental. All rights reserved.",
@@ -253,6 +255,7 @@ def header(ui, depth, current, has_cart=False, slug=None):
     <div class="top-act">
       {lang_switch(ui, depth, kind, slug)}
       <a class="btn btn-ghost hide-sm" href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>
+      <a class="btn btn-ghost hide-sm" href="tel:+{PHONE2}" dir="ltr">{PHONE2_DISPLAY}</a>
       <a class="btn btn-wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{esc(ui['wa'])}</a>
       {cart}    </div>
   </div>
@@ -298,6 +301,7 @@ def footer(ui, depth):
       <div class="foot-btns">
         <a class="btn btn-wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{esc(ui['wa'])}</a>
         <a class="btn btn-primary" href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>
+        <a class="btn btn-ghost-d" href="tel:+{PHONE2}" dir="ltr">{PHONE2_DISPLAY}</a>
       </div>
       {rating_html}
       <nav class="foot-links" aria-label="pages">
@@ -313,6 +317,7 @@ def footer(ui, depth):
         <div><dt>{esc(ui['district'])}</dt><dd>{esc(addr)}</dd></div>
         <div><dt>{esc(ui['plusCode'])}</dt><dd dir="ltr">{PLUS}</dd></div>
         <div><dt>{esc(ui['hours'])}</dt><dd>{esc(ui['hoursVal'])} <a href="{maps_hl}" target="_blank" rel="noopener">{esc(ui['mapsHoursLink'])}</a></dd></div>
+        <div><dt>{esc(ui['phone'])}</dt><dd><a href="tel:+{PHONE2}" dir="ltr">{PHONE2_DISPLAY}</a> · <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a></dd></div>
         <div><dt>{esc(ui['legal'])}</dt><dd>{esc(LEGAL_NAME)}</dd></div>
         <div><dt>{esc(ui['cr'])}</dt><dd dir="ltr">{CR_NO}</dd></div>
         <div><dt>{esc(ui['vatId'])}</dt><dd dir="ltr">{VAT_NO}</dd></div>
@@ -338,7 +343,8 @@ def chrome_end(ui, depth, has_bar=False):
     bar=""
     if has_bar:
         bar=f'''<nav class="bar" aria-label="{esc(ui['contact'])}">
-  <a href="tel:+{WA}">{esc(ui['call'])}</a>
+  <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>
+  <a href="tel:+{PHONE2}" dir="ltr">{PHONE2_DISPLAY}</a>
   <a class="bar-wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{esc(ui['wa'])}</a>
   <button type="button" id="openCart2">{esc(ui['cart'])} <span class="badge" id="cartCount2">0</span></button>
 </nav>
@@ -359,7 +365,7 @@ def schema_local():
       "legalName":LEGAL_NAME,
       "alternateName":["شركة رقم واحد لتأجير المعدات","Raqam Wahed Equipment Rental"],
       "description":"تأجير معدات البناء والهدم والطاقة والسباكة في تبوك",
-      "telephone":"+966569146444",
+      "telephone":["+966569146444","+966545444125"],
       "address":{"@type":"PostalAddress","streetAddress":"شارع الثلاثين","addressLocality":"الفيصلية الجنوبية، تبوك","postalCode":"47911","addressCountry":"SA"},
       "geo":{"@type":"GeoCoordinates","latitude":LAT,"longitude":LNG},
       "url":SITE+"/","hasMap":MAPS_URL,
@@ -391,7 +397,8 @@ def about_body(ui):
 <li><strong>ساعات العمل:</strong> {ui['hoursVal']} <a href="{MAPS_URL}" target="_blank" rel="noopener">{ui['mapsHoursLink']}</a></li>
 <li><strong>السجل التجاري:</strong> <span dir="ltr">{CR_NO}</span></li>
 <li><strong>الرقم الضريبي:</strong> <span dir="ltr">{VAT_NO}</span></li>
-<li><strong>واتساب:</strong> <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a></li>
+<li><strong>واتساب:</strong> <a href="https://wa.me/{WA}" target="_blank" rel="noopener" dir="ltr">{PHONE_DISPLAY}</a></li>
+<li><strong>هاتف:</strong> <a href="tel:+{PHONE2}" dir="ltr">{PHONE2_DISPLAY}</a> · <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a></li>
 </ul>
 <p>{esc(ui['vat'])}</p>
 <p>لم نضف سنة تأسيس أو عنواناً غير عنوان فرع تبوك الظاهر على صفحة النشاط.</p>
@@ -416,7 +423,8 @@ def about_body(ui):
 <li><strong>Hours:</strong> {ui['hoursVal']} <a href="{MAPS_URL}" target="_blank" rel="noopener">{ui['mapsHoursLink']}</a></li>
 <li><strong>Commercial registration:</strong> <span dir="ltr">{CR_NO}</span></li>
 <li><strong>VAT number:</strong> <span dir="ltr">{VAT_NO}</span></li>
-<li><strong>WhatsApp:</strong> <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a></li>
+<li><strong>WhatsApp:</strong> <a href="https://wa.me/{WA}" target="_blank" rel="noopener" dir="ltr">{PHONE_DISPLAY}</a></li>
+<li><strong>Phone:</strong> <a href="tel:+{PHONE2}" dir="ltr">{PHONE2_DISPLAY}</a> · <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a></li>
 </ul>
 <p>{esc(ui['vat'])}</p>
 <p>We have not added a founding year, and we keep the Tabuk branch address shown on the Google listing (not a different registered address).</p>
@@ -454,7 +462,7 @@ def terms_body(ui):
 <p>الأسعار غير شاملة ضريبة القيمة المضافة 15٪. يُضاف إلى تقدير الإيجار ضريبة القيمة المضافة بنسبة 15٪، ويظهر في حاسبة الموقع ورسالة واتساب الإجمالي قبل الضريبة، وقيمة الضريبة، والإجمالي شامل الضريبة. السعر النهائي هو ما يُتفق عليه عند تأكيد الطلب.</p>
 <p>الرقم الضريبي: <span dir="ltr">{VAT_NO}</span>. الاسم النظامي: {esc(LEGAL_NAME)}. السجل التجاري: <span dir="ltr">{CR_NO}</span>.</p>
 <h2>12. التواصل</h2>
-<p>العنوان: {esc(ADDR_AR)}. للاستفسار: واتساب أو اتصال على <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>. راجع أيضاً <a href="privacy.html">{ui['footerPrivacy']}</a>.</p>
+<p>العنوان: {esc(ADDR_AR)}. للاستفسار: واتساب على <a href="https://wa.me/{WA}" target="_blank" rel="noopener" dir="ltr">{PHONE_DISPLAY}</a>، أو اتصال على <a href="tel:+{PHONE2}" dir="ltr">{PHONE2_DISPLAY}</a> أو <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>. راجع أيضاً <a href="privacy.html">{ui['footerPrivacy']}</a>.</p>
 </div></main>'''
     return f'''
 <main class="page"><div class="wrap prose">
@@ -485,7 +493,7 @@ def terms_body(ui):
 <p>Prices exclude 15% VAT. The site calculator and the WhatsApp order message show the subtotal excluding VAT, the 15% VAT amount, and the total including VAT. The final price is what we agree when the order is confirmed.</p>
 <p>VAT number: <span dir="ltr">{VAT_NO}</span>. Legal name: {esc(LEGAL_NAME)}. Commercial registration: <span dir="ltr">{CR_NO}</span>.</p>
 <h2>12. Contact</h2>
-<p>Address: {esc(ADDR_EN)}. For questions: WhatsApp or call <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>. See also the <a href="privacy.html">privacy policy</a>.</p>
+<p>Address: {esc(ADDR_EN)}. For questions: WhatsApp at <a href="https://wa.me/{WA}" target="_blank" rel="noopener" dir="ltr">{PHONE_DISPLAY}</a>, or call <a href="tel:+{PHONE2}" dir="ltr">{PHONE2_DISPLAY}</a> or <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>. See also the <a href="privacy.html">privacy policy</a>.</p>
 </div></main>'''
 
 def privacy_body(ui):
@@ -508,7 +516,7 @@ def privacy_body(ui):
 <h2>ملفات الارتباط والتتبّع</h2>
 <p>هذا الموقع لا يضع ملفات تعريف ارتباط للتسويق أو التحليل، ولا يتضمّن شبكات إعلان من طرف ثالث. إن فتحت خريطة جوجل المضمّنة أو رابط خرائط Google أو واتساب، فقد تجمع تلك الخدمات بياناتها وفق سياساتها.</p>
 <h2>التواصل معنا بشأن بياناتك</h2>
-<p>إذا راسلتنا عبر واتساب أو الهاتف، تصلنا الرسالة في ذلك التطبيق. لطلب حذف محادثة أو عدم التواصل لاحقاً، راسلنا على واتساب أو اتصل على <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>.</p>
+<p>إذا راسلتنا عبر واتساب أو الهاتف، تصلنا الرسالة في ذلك التطبيق. لطلب حذف محادثة أو عدم التواصل لاحقاً، راسلنا على واتساب <a href="https://wa.me/{WA}" target="_blank" rel="noopener" dir="ltr">{PHONE_DISPLAY}</a> أو اتصل على <a href="tel:+{PHONE2}" dir="ltr">{PHONE2_DISPLAY}</a> أو <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>.</p>
 <h2>تحديث السياسة</h2>
 <p>إذا تغيّرت طريقة عمل الموقع لاحقاً (مثلاً بإضافة نموذج أو خدمة تحليلات)، سنحدّث هذه الصفحة قبل جمع أي بيانات جديدة.</p>
 </div></main>'''
@@ -530,7 +538,7 @@ def privacy_body(ui):
 <h2>Cookies and tracking</h2>
 <p>This site does not set marketing or analytics cookies, and it does not include third-party ad networks. If you open the embedded Google Map, a Google Maps link, or WhatsApp, those services may collect data under their own policies.</p>
 <h2>Contacting us about your data</h2>
-<p>If you message us on WhatsApp or by phone, the message arrives in that app. To ask us to delete a conversation or not contact you again, WhatsApp or call <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>.</p>
+<p>If you message us on WhatsApp or by phone, the message arrives in that app. To ask us to delete a conversation or not contact you again, WhatsApp <a href="https://wa.me/{WA}" target="_blank" rel="noopener" dir="ltr">{PHONE_DISPLAY}</a> or call <a href="tel:+{PHONE2}" dir="ltr">{PHONE2_DISPLAY}</a> or <a href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>.</p>
 <h2>Updates</h2>
 <p>If the site later changes (for example by adding a form or analytics), we will update this page before collecting any new data.</p>
 </div></main>'''
@@ -562,7 +570,8 @@ def home_page(lang):
     <div class="hero-cta">
       <a class="btn btn-lg btn-primary" href="#catalog">{esc(ui['browse'])}</a>
       <a class="btn btn-lg btn-wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{esc(ui['waUs'])}</a>
-      <a class="btn btn-lg btn-ghost-d hide-sm" href="tel:+{WA}">{esc(ui['callDirect'])}</a>
+      <a class="btn btn-lg btn-ghost-d hide-sm" href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>
+      <a class="btn btn-lg btn-ghost-d hide-sm" href="tel:+{PHONE2}" dir="ltr">{PHONE2_DISPLAY}</a>
     </div>
     <ul class="stats" aria-label="summary">
       <li><b id="statItems">—</b><span>{esc(ui['statItems'])}</span></li>

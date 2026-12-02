@@ -113,6 +113,10 @@ with sync_playwright() as p:
         ok('شركة رقم واحد للمقاولات' in pg.inner_text('body'), f'{name}: legal name shown')
         ok('1009099827' in pg.inner_text('body') and '312528871700003' in pg.inner_text('body'), f'{name}: CR and VAT numbers')
         ok('الأسعار غير شاملة ضريبة القيمة المضافة 15٪' in pg.inner_text('body'), f'{name}: prices exclude VAT 15%')
+        ok(pg.locator('a[href="tel:+966545444125"]').count()>=1, f'{name}: second call number tel link ({pg.locator("a[href=\"tel:+966545444125\"]").count()})')
+        ok(pg.locator('a[href="tel:+966569146444"]').count()>=1, f'{name}: WhatsApp/call tel link')
+        ok('0545444125' in pg.inner_text('body') and '0569146444' in pg.inner_text('body'), f'{name}: both numbers shown')
+
 
         ok(pg.locator('a.lang-link[hreflang=en]').count()>=1, f'{name}: language toggle to EN')
         ok(pg.locator('link[hreflang=en]').count()>=1 and pg.locator('link[hreflang=ar]').count()>=1, f'{name}: hreflang tags')

@@ -20,7 +20,7 @@ put('pump',[55,56,57,60,61,63,64,69,72,74,75,80,87])
 put('weld',[62,76,77,78,79,81,82,88,89,93])
 put('build',[50,51,54,59,65,66,67,70,71,83,84,85,94,95])
 put('misc',[58,68,73,86,90,91,92]); put('crew',range(97,103))
-skip={0}  # duplicate "ماكينة جلي سيراميك" under demolition (100 SAR); kept the one in floors (60 SAR)
+skip={0}  # duplicate "ماكينة جلي سيراميك" under demolition (100 SAR); Khaled confirmed the floors item at 60 SAR
 NAME_FIX={'ماكنسة شفط':'مكنسة شفط','ماكينة تسينن':'ماكينة تسنين'}
 IMG_OVERRIDE={5:46}   # منشار خرسانة أرضي had a floor-polisher photo; reuse the floor-saw photo
 items=[];imgmap={};
