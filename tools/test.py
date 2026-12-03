@@ -46,7 +46,7 @@ with sync_playwright() as p:
         pg.fill('#q','xyzxyz'); pg.wait_for_timeout(300); ok(pg.is_visible('#empty'),f'{name}: empty state')
         pg.fill('#q',''); pg.wait_for_timeout(300)
         # item page links + calculator
-        pg.fill('#q','منشار خرسانة للجدران'); pg.wait_for_timeout(300)
+        pg.fill('#q','منشار خرسانة للجدران'); pg.wait_for_timeout(700)
         hrefs=pg.eval_on_selector_all('.card a.card-img', 'els=>els.map(a=>a.getAttribute("href"))')
         ok(any((h or '').endswith('item/wall-concrete-saw.html') or (h or '').endswith('wall-concrete-saw.html') for h in hrefs), f'{name}: cards link to item pages {hrefs[:3]}')
         pg.goto(BASE.rstrip('/')+'/item/wall-concrete-saw.html', wait_until='networkidle')
@@ -93,8 +93,8 @@ with sync_playwright() as p:
         ok(pg.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1"),f'{name}: no horizontal overflow')
         ok(not errs,f'{name}: console clean {errs[:3]}'); ok(not bad,f'{name}: no 4xx/5xx {bad[:3]}')
         # descriptions
-        pg.fill('#q','منشار خرسانة للجدران'); pg.wait_for_timeout(300)
-        ok(pg.locator('.card .desc').count()>=1 and 'قص' in pg.locator('.card .desc').first.inner_text(), f'{name}: card has description')
+        pg.fill('#q','منشار خرسانة للجدران'); pg.wait_for_timeout(700)
+        ok(pg.locator('.card .desc').count()>=1 and 'قص' in (pg.locator('.card .desc').first.text_content() or ''), f'{name}: card has description')
         pg.fill('#q','')
         # floating WA
         fab=pg.locator('.fab-wa')

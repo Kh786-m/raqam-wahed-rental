@@ -25,3 +25,10 @@
 
 ## ملاحظات
 - الصور مأخوذة من الموقع القديم (مصادر خارجية) — يُفضّل استبدالها بصور المعدات الخاصة.
+
+## Business pages (quote, offers, our work, reviews)
+- `/quote.html` (+ `/en/quote.html`): business quote request; builds a structured WhatsApp message (no backend). "Add to quote" buttons on cards/items save a list in the visitor's own `localStorage` (`rw_quote`).
+- `/offers.html`, `/projects.html` (+ `/en/`): driven by `data/offers.json` and `data/projects.json` (both ship empty with a friendly empty state). Offers expire by date in the browser. See `data/README.md` for the schemas.
+- Google rating badge on home (4.4 / 45, from `data/reviews.json`); review quotes appear only if real, verbatim ones are added there.
+- `data/site.json`: `googleSiteVerification`, `customDomain`, `email` (all empty). Arabic step list for Search Console + domain: `docs/`.
+- Tests: `tools/test_new.py BASE_URL [shots_dir]` (shipped state) and `tools/test_new.py --fixtures [port] [shots_dir]` (temp build with sample offers/projects/reviews/site data).

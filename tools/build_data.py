@@ -84,9 +84,83 @@ def prune(data):
         cp.write_text(json.dumps(cred, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return removed
 
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}$")
+SLUG_OK = re.compile(r"[a-z0-9][a-z0-9-]*$")
+
+def jload(name):
+    return json.loads((ROOT / "data" / name).read_text(encoding="utf-8"))
+
+def bil(v, what, required_ar=True):
+    assert isinstance(v, dict), f"{what}: must be an object with ar/en"
+    if required_ar:
+        assert str(v.get("ar", "")).strip(), f"{what}: Arabic text is required"
+    return {"ar": str(v.get("ar", "")).strip(), "en": str(v.get("en", "") or v.get("ar", "")).strip()}
+
+def build_offers(data):
+    """data/offers.json -> assets/offers.js (all offers; the browser hides inactive / expired ones by date)."""
+    slugs = {it["slug"] for it in data["items"] if not it.get("hidden")}
+    out, seen = [], set()
+    for o in jload("offers.json")["offers"]:
+        oid = str(o["id"]); assert SLUG_OK.match(oid), f"offer id {oid!r}"
+        assert oid not in seen, f"duplicate offer id {oid}"; seen.add(oid)
+        title = bil(o["title"], f"offer {oid} title")
+        desc = bil(o.get("description") or {"ar": ""}, f"offer {oid} description", required_ar=False)
+        items = list(o.get("items") or [])
+        for s in items:
+            assert s in slugs, f"offer {oid}: unknown or hidden item slug {s!r}"
+        pct, price = o.get("discountPercent"), o.get("price")
+        assert (pct is None) != (price is None) or (pct is None and price is None), f"offer {oid}: give discountPercent OR price, not both"
+        assert pct is not None or price is not None, f"offer {oid}: needs discountPercent or price"
+        if pct is not None:
+            assert isinstance(pct, (int, float)) and 1 <= pct <= 90, f"offer {oid}: discountPercent must be 1-90"
+        if price is not None:
+            assert isinstance(price, (int, float)) and price > 0, f"offer {oid}: bad price"
+        start, end = o.get("start"), o.get("end")
+        assert end and DATE.match(end), f"offer {oid}: 'end' (YYYY-MM-DD) is required so offers can never run forever"
+        assert not start or DATE.match(start), f"offer {oid}: bad start date"
+        assert not start or start <= end, f"offer {oid}: start is after end"
+        out.append({"id": oid, "title": title, "description": desc, "items": items,
+                    "discountPercent": pct, "price": price, "start": start or None, "end": end,
+                    "active": o.get("active", True) is not False})
+    (ROOT / "assets" / "offers.js").write_text(
+        "window.OFFERS=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";", encoding="utf-8")
+    print(f"offers.js: {len(out)} offers")
+
+def check_projects(data):
+    slugs = {it["slug"] for it in data["items"]}
+    seen = set()
+    for pr in jload("projects.json")["projects"]:
+        pid = str(pr["id"]); assert SLUG_OK.match(pid), f"project id {pid!r}"
+        assert pid not in seen, f"duplicate project id {pid}"; seen.add(pid)
+        bil(pr["title"], f"project {pid} title")
+        assert pr.get("photos"), f"project {pid}: needs at least one photo"
+        for ph in pr["photos"]:
+            assert re.fullmatch(r"assets/projects/[A-Za-z0-9._-]+\.(webp|jpg|jpeg|png)", ph), f"project {pid}: bad photo path {ph!r}"
+            assert (ROOT / ph).exists(), f"project {pid}: photo file missing: {ph}"
+        for s in pr.get("items") or []:
+            assert s in slugs, f"project {pid}: unknown item slug {s!r}"
+        assert not pr.get("date") or re.fullmatch(r"\d{4}-\d{2}(-\d{2})?", pr["date"]), f"project {pid}: date must be YYYY-MM or YYYY-MM-DD"
+    print(f"projects: {len(seen)}")
+
+def check_reviews_site():
+    r = jload("reviews.json")
+    assert 1 <= float(r["rating"]) <= 5 and int(r["count"]) >= 1, "reviews.json rating/count"
+    for i, rv in enumerate(r.get("reviews") or []):
+        assert str(rv.get("name", "")).strip() and str(rv.get("text", "")).strip(), f"review {i}: name and text required"
+        assert rv.get("stars") in (1, 2, 3, 4, 5), f"review {i}: stars 1-5"
+        assert DATE.match(str(rv.get("date", ""))), f"review {i}: date YYYY-MM-DD"
+    s = jload("site.json")
+    g = s.get("googleSiteVerification", "")
+    assert not g or re.fullmatch(r"[A-Za-z0-9_-]{20,100}", g), "site.json: googleSiteVerification must be just the token (content value), not the whole meta tag"
+    d = s.get("customDomain", "")
+    assert not d or re.fullmatch(r"([a-z0-9-]+\.)+[a-z]{2,}", d), "site.json: customDomain like www.example.com (no https://)"
+    e = s.get("email", "")
+    assert not e or re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", e), "site.json: bad email"
+
 def main():
     data = load()
     validate(data)
+    build_offers(data); check_projects(data); check_reviews_site()
     ensure_formats(data)
     removed = prune(data)
     out = "window.CATALOG=" + json.dumps(catalog(data), ensure_ascii=False, separators=(",", ":")) + ";"

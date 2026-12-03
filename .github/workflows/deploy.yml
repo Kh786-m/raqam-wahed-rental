@@ -63,7 +63,7 @@ jobs:
       - name: Stage site
         run: |
           mkdir _site
-          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'tools' --exclude 'data' ./ _site/
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'tools' --exclude 'data' --exclude 'docs' ./ _site/
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

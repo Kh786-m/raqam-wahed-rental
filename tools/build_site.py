@@ -5,7 +5,16 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE = "https://kh786-m.github.io/raqam-wahed-rental"
+def _jl(name, default):
+    f = Path(__file__).resolve().parents[1]/"data"/name
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else default
+SITECFG = _jl("site.json", {})
+REVIEWS = _jl("reviews.json", {"rating": 4.4, "count": 45, "reviews": []})
+PROJECTS = _jl("projects.json", {"projects": []})["projects"]
+CUSTOM_DOMAIN = (SITECFG.get("customDomain") or "").strip().lower()
+SITE_EMAIL = (SITECFG.get("email") or "").strip()
+GSV = (SITECFG.get("googleSiteVerification") or "").strip()
+SITE = f"https://{CUSTOM_DOMAIN}" if CUSTOM_DOMAIN else "https://kh786-m.github.io/raqam-wahed-rental"
 WA = "966569146444"
 PHONE_DISPLAY = "0569146444"  # WhatsApp / call
 PHONE2_DISPLAY = "0545444125"  # additional call number (Google Business listing)
@@ -21,7 +30,8 @@ ADDR_AR = "شارع الثلاثين، الفيصلية الجنوبية، تب�
 ADDR_EN = "30th Street, Al-Faisaliyyah Al-Janubiyah, Tabuk 47911, Saudi Arabia"
 DISTRICT_AR, DISTRICT_EN = "الفيصلية الجنوبية", "Al-Faisaliyyah Al-Janubiyah"
 PLUS = "9HVG+44"
-RATING, REVIEW_N = "4.4", 45
+RATING, REVIEW_N = f"{float(REVIEWS['rating']):.1f}", int(REVIEWS["count"])
+WRITE_REVIEW = f"https://search.google.com/local/writereview?placeid={MAPS_PLACE_ID}"
 # From Khaled's ZATCA VAT certificate (do not upload the certificate; do not use the Riyadh registered address).
 LEGAL_NAME = "شركة رقم واحد للمقاولات"
 CR_NO = "1009099827"
@@ -142,6 +152,102 @@ UI = {
     creditsDesc="Author, license and source for each equipment photo used on the Raqam Wahed site.",
 )}
 
+UI["ar"].update(
+    navQuote="طلب عرض سعر", navOffers="العروض", navProjects="أعمالنا",
+    footerQuote="طلب عرض سعر للشركات", footerOffers="العروض والخصومات", footerProjects="أعمالنا",
+    writeReview="اكتب تقييمك", googleReviewsLbl="على Google",
+    quickH="للشركات والمقاولين", quickLead="خدمات إضافية لمن يطلب معدات لمشروع أو لأكثر من يوم.",
+    qQuoteT="طلب عرض سعر للشركات", qQuoteD="اختر المعدات وأرسل تفاصيل مشروعك إلى واتساب في رسالة جاهزة.",
+    qOffersT="العروض والخصومات", qOffersD="العروض السارية حالياً على المعدات.",
+    qProjT="أعمالنا", qProjD="مشاريع نفّذناها بمعداتنا.",
+    reviewsH="ماذا قال عملاؤنا على Google", reviewsNote="تقييمات حقيقية منقولة كما هي من صفحة النشاط على خرائط Google.",
+    allReviews="كل التقييمات على خرائط Google",
+    quoteTitle="طلب عرض سعر للشركات | رقم واحد لتأجير المعدات الصناعية",
+    quoteDesc="نموذج طلب عرض سعر لتأجير المعدات الصناعية للشركات والمقاولين في جميع مناطق المملكة العربية السعودية. اختر المعدات والمدة والموقع وأرسل الطلب على واتساب.",
+    quoteH1="طلب عرض سعر للشركات",
+    quoteLead="للمقاولين والشركات والمشاريع: اختر المعدات المطلوبة وأرسل تفاصيل مشروعك، ويصلنا الطلب منظّماً على واتساب لنرد عليك بعرض سعر. الأسعار غير شاملة ضريبة القيمة المضافة 15٪.",
+    qSecCompany="بيانات الشركة", qSecProject="بيانات المشروع", qSecEquip="المعدات المطلوبة", qSecMore="تفاصيل إضافية",
+    qCompany="اسم الشركة / المؤسسة", qContact="اسم المسؤول", qPhone="رقم الجوال", qPhoneHint="مثال: 05xxxxxxxx",
+    qRegion="المنطقة", qRegionPick="اختر المنطقة", qLocation="موقع المشروع (المدينة / الحي)", qLocationPh="مثال: الرياض، حي الملقا",
+    qStart="تاريخ بدء الإيجار", qDuration="مدة الإيجار (بالأيام)",
+    qPickLbl="ابحث عن معدة وأضفها", qPickPh="ابحث: مولد، هيلتي، سقالة…", qCatAll="كل الأقسام", qCatLbl="القسم",
+    qNone="لم تضف أي معدة بعد. ابحث أعلاه وأضف ما تحتاجه.",
+    qNotes="ملاحظات", qNotesPh="أي تفاصيل أخرى: ساعات التشغيل، الحاجة لمشغّل، طبيعة العمل…",
+    qVat="أحتاج فاتورة ضريبية (ضريبة القيمة المضافة 15٪)",
+    qSend="أرسل الطلب عبر واتساب", qCopy="نسخ الطلب", qClear="تفريغ المعدات", qMail="أرسل بالبريد الإلكتروني",
+    qNoStore="لا نحفظ بياناتك على الموقع — تُرسل فقط ضمن رسالة واتساب.",
+    qNoJs="يلزم تفعيل جافاسكربت لاستخدام النموذج. يمكنك مراسلتنا مباشرة على واتساب:",
+    offersTitle="العروض والخصومات | رقم واحد لتأجير المعدات الصناعية",
+    offersDesc="العروض والخصومات السارية على تأجير المعدات الصناعية لدى رقم واحد في جميع مناطق المملكة العربية السعودية.",
+    offersH1="العروض والخصومات",
+    offersLead="العروض السارية حالياً على معدات رقم واحد. تنتهي العروض تلقائياً بتاريخ انتهائها.",
+    offersEmptyH="تابعنا قريباً",
+    offersEmptyP="لا توجد عروض سارية حالياً. سنعلن هنا عن أي خصم أو عرض فور توفّره.",
+    offersBulkP="تحتاج معدات لفترة طويلة أو بكميات كبيرة؟ اسألنا على واتساب عن أسعار الإيجار طويل الأمد والكميات.",
+    offersBulkBtn="اسأل عن الإيجار طويل الأمد",
+    projectsTitle="أعمالنا | رقم واحد لتأجير المعدات الصناعية",
+    projectsDesc="مشاريع نفّذناها بمعدات رقم واحد لتأجير المعدات الصناعية في مناطق المملكة العربية السعودية.",
+    projectsH1="أعمالنا",
+    projectsLead="مشاريع جُهّزت بمعدات رقم واحد في مناطق المملكة.",
+    projectsEmptyH="معرض أعمالنا قيد الإعداد",
+    projectsEmptyP="نجهّز هنا صور المشاريع التي نفّذناها بمعداتنا. للاطلاع على أعمال سابقة أو مراجع لمشاريع مشابهة لمشروعك، تواصل معنا على واتساب.",
+    projectsEmptyBtn="اسألنا عن أعمالنا السابقة",
+    projectItems="المعدات المستخدمة",
+)
+UI["en"].update(
+    navQuote="Request a quote", navOffers="Offers", navProjects="Our work",
+    footerQuote="Business quote request", footerOffers="Offers & discounts", footerProjects="Our work",
+    writeReview="Write a review", googleReviewsLbl="on Google",
+    quickH="For companies and contractors", quickLead="More services for projects and multi-day rentals.",
+    qQuoteT="Business quote request", qQuoteD="Pick your equipment and send your project details to WhatsApp as a ready message.",
+    qOffersT="Offers & discounts", qOffersD="Offers currently running on our equipment.",
+    qProjT="Our work", qProjD="Projects we have supplied with our equipment.",
+    reviewsH="What our customers say on Google", reviewsNote="Real reviews copied as written from our Google Maps listing.",
+    allReviews="All reviews on Google Maps",
+    quoteTitle="Business quote request | Raqam Wahed Industrial Equipment Rental",
+    quoteDesc="Quote request form for industrial equipment rental for companies and contractors in all regions of Saudi Arabia. Pick equipment, duration and site, then send it on WhatsApp.",
+    quoteH1="Business quote request",
+    quoteLead="For contractors, companies and projects: pick the equipment you need and send your project details. The request reaches us on WhatsApp in a structured message and we reply with a quote. Prices exclude 15% VAT.",
+    qSecCompany="Company details", qSecProject="Project details", qSecEquip="Equipment needed", qSecMore="More details",
+    qCompany="Company / establishment name", qContact="Contact person", qPhone="Mobile number", qPhoneHint="e.g. 05xxxxxxxx",
+    qRegion="Region", qRegionPick="Choose a region", qLocation="Project location (city / district)", qLocationPh="e.g. Riyadh, Al-Malqa",
+    qStart="Rental start date", qDuration="Rental duration (days)",
+    qPickLbl="Search for equipment and add it", qPickPh="Search: generator, Hilti, scaffold…", qCatAll="All categories", qCatLbl="Category",
+    qNone="No equipment added yet. Search above and add what you need.",
+    qNotes="Notes", qNotesPh="Anything else: working hours, operator needed, type of work…",
+    qVat="I need a VAT invoice (15% VAT)",
+    qSend="Send request on WhatsApp", qCopy="Copy request", qClear="Clear equipment", qMail="Send by email",
+    qNoStore="We do not store your details on this site — they are sent only in the WhatsApp message.",
+    qNoJs="JavaScript is required for this form. You can message us directly on WhatsApp:",
+    offersTitle="Offers & discounts | Raqam Wahed Industrial Equipment Rental",
+    offersDesc="Current offers and discounts on industrial equipment rental from Raqam Wahed across all regions of Saudi Arabia.",
+    offersH1="Offers & discounts",
+    offersLead="Offers running right now on Raqam Wahed equipment. Each offer hides itself automatically when it ends.",
+    offersEmptyH="Coming soon",
+    offersEmptyP="There are no active offers right now. We will announce any discount or offer here as soon as it is available.",
+    offersBulkP="Need equipment for a long period or in large quantities? Ask us on WhatsApp about long-term and bulk rental pricing.",
+    offersBulkBtn="Ask about long-term rental",
+    projectsTitle="Our work | Raqam Wahed Industrial Equipment Rental",
+    projectsDesc="Projects supplied with Raqam Wahed industrial equipment in regions across Saudi Arabia.",
+    projectsH1="Our work",
+    projectsLead="Projects equipped by Raqam Wahed across the Kingdom.",
+    projectsEmptyH="Our portfolio is being prepared",
+    projectsEmptyP="We are preparing photos of the projects we have supplied. To see past work or references for projects similar to yours, contact us on WhatsApp.",
+    projectsEmptyBtn="Ask about our past work",
+    projectItems="Equipment used",
+)
+UI["ar"]["privacyQuote"]="طلب عرض سعر: المعدات التي تضيفها إلى «طلب عرض السعر» تُحفظ على جهازك فقط (التخزين المحلي localStorage) لتجدها عند فتح صفحة الطلب، ولا تُرفع إلى خادم. بيانات النموذج نفسها (الشركة والاسم والجوال) لا تُحفظ، وتُرسل فقط ضمن رسالة واتساب عند ضغطك الإرسال."
+UI["en"]["privacyQuote"]="Quote request: equipment you add to your quote request is kept on your device only (localStorage) so it is there when you open the request page, and is not uploaded to a server. The form details themselves (company, name, mobile) are not saved; they are sent only inside the WhatsApp message when you press send."
+
+REGIONS = [("الرياض","Riyadh"),("مكة المكرمة","Makkah"),("المدينة المنورة","Madinah"),("القصيم","Al-Qassim"),
+  ("المنطقة الشرقية","Eastern Province"),("عسير","Asir"),("تبوك","Tabuk"),("حائل","Hail"),
+  ("الحدود الشمالية","Northern Borders"),("جازان","Jazan"),("نجران","Najran"),("الباحة","Al-Baha"),("الجوف","Al-Jouf")]
+STATIC_KINDS = ("about","terms","privacy","credits","quote","offers","projects")
+
+def pg(ui, depth, file):
+    """Relative link to a top-level page (file) from a page at this depth (ar: depth 0/1; en: depth 1/2)."""
+    return "../"*(depth if ui["lang"]=="ar" else depth-1) + file
+
 def alt_url(lang, kind, slug=None):
     if lang=="ar":
         if kind=="home": return f"{SITE}/"
@@ -173,6 +279,7 @@ def head(ui, title, desc, canonical, depth, og_image=None, og_title=None, extra=
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="theme-color" content="#0f172a">
+{('<meta name="google-site-verification" content="'+esc(GSV)+'">') if GSV else ''}
 {hreflang(ui['lang'], 'home') if False else ''}''' + extra + f'''
 <link rel="icon" href="{p}favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="{p}manifest.webmanifest">
@@ -196,14 +303,10 @@ def head(ui, title, desc, canonical, depth, og_image=None, og_title=None, extra=
 
 def lang_switch(ui, depth, kind, slug=None):
     other = "en" if ui["lang"]=="ar" else "ar"
-    href = alt_url(other, kind, slug)
-    # relative
     if ui["lang"]=="ar":
-        rel = {"home":"en/","about":"en/about.html","terms":"en/terms.html","privacy":"en/privacy.html"}.get(kind, f"../en/item/{slug}.html" if kind=="item" and depth==1 else f"../../en/item/{slug}.html")
-        if kind=="item" and depth==1: rel=f"../en/item/{slug}.html"
+        rel = "en/" if kind=="home" else (f"../en/item/{slug}.html" if kind=="item" else f"en/{kind}.html")
     else:
-        rel = {"home":"../","about":"../about.html","terms":"../terms.html","privacy":"../privacy.html"}.get(kind, f"../../item/{slug}.html" if kind=="item" else "../")
-        if kind=="item": rel=f"../../item/{slug}.html"
+        rel = "../" if kind=="home" else (f"../../item/{slug}.html" if kind=="item" else f"../{kind}.html")
     label = "English" if ui["lang"]=="ar" else "العربية"
     hrefl = "en" if ui["lang"]=="ar" else "ar"
     return f'<a class="lang-link" href="{rel}" lang="{hrefl}" hreflang="{hrefl}">{label}</a>'
@@ -243,7 +346,7 @@ def header(ui, depth, current, has_cart=False, slug=None):
         cur=' aria-current="page"' if current==key else ''
         return f'<a href="{href}"{cur}>{esc(label)}</a>'
     cart = f'<button class="btn btn-cart" id="openCart" type="button" aria-label="{esc(ui["cart"])}">{esc(ui["cart"])} <span class="badge" id="cartCount">0</span></button>\n' if has_cart else ""
-    kind = current if current in ("home","about","terms","privacy","item") else "home"
+    kind = current if current in ("home","item")+STATIC_KINDS else "home"
     return f'''<header class="top">
   <div class="wrap top-in">
     <a class="brand" href="{home}" aria-label="{esc(ui['brandFull'])}">
@@ -253,6 +356,9 @@ def header(ui, depth, current, has_cart=False, slug=None):
     <nav class="top-nav" aria-label="nav">
       {nav(eq,'catalog' if current=='home' else '', ui['navEquip'])}
       {nav(ab,'about', ui['navAbout'])}
+      {nav(pg(ui,depth,'quote.html'),'quote', ui['navQuote'])}
+      {nav(pg(ui,depth,'offers.html'),'offers', ui['navOffers'])}
+      {nav(pg(ui,depth,'projects.html'),'projects', ui['navProjects'])}
       {nav(te,'terms', ui['navTerms'])}
       {nav(co,'contact' if current=='home' else '', ui['navContact'])}
     </nav>
@@ -294,6 +400,7 @@ def footer(ui, depth):
         <div class="foot-btns map-btns">
           <a class="btn btn-primary" href="{maps_hl}" target="_blank" rel="noopener">{esc(ui['mapsBtn'])}</a>
           <a class="btn btn-ghost-d btn-dir" href="{MAPS_DIR}" target="_blank" rel="noopener">{esc(ui['dirBtn'])}</a>
+          <a class="btn btn-ghost-d" href="{WRITE_REVIEW}" target="_blank" rel="noopener">{esc(ui['writeReview'])}</a>
         </div>
       </div>'''
     return f'''
@@ -309,6 +416,9 @@ def footer(ui, depth):
       </div>
       {rating_html}
       <nav class="foot-links" aria-label="pages">
+        <a href="{pg(ui,depth,'quote.html')}">{esc(ui['footerQuote'])}</a>
+        <a href="{pg(ui,depth,'offers.html')}">{esc(ui['footerOffers'])}</a>
+        <a href="{pg(ui,depth,'projects.html')}">{esc(ui['footerProjects'])}</a>
         <a href="{a}">{esc(ui['footerAbout'])}</a>
         <a href="{t}">{esc(ui['footerTerms'])}</a>
         <a href="{pr}">{esc(ui['footerPrivacy'])}</a>
@@ -343,7 +453,7 @@ FAB = lambda ui: f'''<a class="fab-wa" href="https://wa.me/{WA}" target="_blank"
 </a>
 '''
 
-def chrome_end(ui, depth, has_bar=False):
+def chrome_end(ui, depth, has_bar=False, scripts=()):
     p=prefix(depth)
     bar=""
     if has_bar:
@@ -358,7 +468,9 @@ def chrome_end(ui, depth, has_bar=False):
 '''
     return footer(ui, depth)+FAB(ui)+bar+f'''<script src="{p}assets/pwa.js" defer></script>
 <script src="{p}assets/catalog.js"></script>
+<script src="{p}assets/offers.js"></script>
 <script src="{p}assets/app.js"></script>
+{''.join(f'<script src="{p}assets/{x}"></script>'+chr(10) for x in scripts)}
 </body>
 </html>
 '''
@@ -515,6 +627,7 @@ def privacy_body(ui):
 <h2>ما يبقى على جهازك فقط</h2>
 <ul>
 <li><strong>سلة التأجير:</strong> تُحفظ مؤقتاً في جلسة المتصفح (sessionStorage) حتى تغلق التبويب، ولا تُرفع إلى خادم.</li>
+<li><strong>{ui['privacyQuote'].split(':')[0]}:</strong> {ui['privacyQuote'].split(':',1)[1].strip()}</li>
 <li><strong>تفضيل إخفاء تنبيه التثبيت:</strong> إن ضغطت «لاحقاً» على تنبيه «ثبّت التطبيق»، يُحفظ اختيارك محلياً في جهازك حتى لا يظهر التنبيه في كل زيارة.</li>
 </ul>
 <p>يمكنك مسح بيانات الموقع من إعدادات المتصفح في أي وقت.</p>
@@ -537,6 +650,7 @@ def privacy_body(ui):
 <h2>What stays on your device only</h2>
 <ul>
 <li><strong>Rental cart:</strong> kept temporarily in the browser session (sessionStorage) until you close the tab, and is not uploaded to a server.</li>
+<li><strong>{ui['privacyQuote'].split(':')[0]}:</strong> {ui['privacyQuote'].split(':',1)[1].strip()}</li>
 <li><strong>Install-hint preference:</strong> if you dismiss the “Install app” hint, that choice is stored locally on your device so the hint does not appear every visit.</li>
 </ul>
 <p>You can clear the site’s data at any time from your browser settings.</p>
@@ -547,6 +661,172 @@ def privacy_body(ui):
 <h2>Updates</h2>
 <p>If the site later changes (for example by adding a form or analytics), we will update this page before collecting any new data.</p>
 </div></main>'''
+
+# ---- new pages: quote / offers / projects, reviews ----
+MONTHS = {"ar":["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],
+          "en":["January","February","March","April","May","June","July","August","September","October","November","December"]}
+def fmt_date(d, lang):
+    parts = d.split("-")
+    y, m = parts[0], int(parts[1])
+    if len(parts)==2: return f"{MONTHS[lang][m-1]} {y}"
+    return f"{int(parts[2])} {MONTHS[lang][m-1]} {y}"
+
+def stars_html(rating, label):
+    pct = round(float(rating)/5*100, 1)
+    return f'<span class="stars" style="--p:{pct}%" role="img" aria-label="{esc(label)}">★★★★★</span>'
+
+def wa_msg_link(text):
+    from urllib.parse import quote
+    return f"https://wa.me/{WA}?text={quote(text)}"
+
+def quote_body(ui):
+    lang = ui["lang"]
+    regions = "".join(f'<option value="{esc(a)}">{esc(a if lang=="ar" else e)}</option>' for a, e in REGIONS)
+    cats = "".join(f'<option value="{esc(c["name"])}">{esc(c["name"] if lang=="ar" else c["nameEn"])}</option>' for c in CATS)
+    mail = ""
+    if SITE_EMAIL:
+        mail = f'<a class="btn btn-ghost" id="qMail" href="mailto:{esc(SITE_EMAIL)}">{esc(ui["qMail"])}</a>'
+    wa_plain = f"https://wa.me/{WA}"
+    return f"""
+<main class="page"><div class="wrap">
+<p class="crumb"><a href="index.html">{esc(ui['crumbHome'])}</a> / {esc(ui['navQuote'])}</p>
+<h1>{esc(ui['quoteH1'])}</h1>
+<p class="q-lead">{esc(ui['quoteLead'])}</p>
+<noscript><p class="note">{esc(ui['qNoJs'])} <a href="{wa_plain}" dir="ltr">{PHONE_DISPLAY}</a></p></noscript>
+<form id="quoteForm" class="qform" novalidate data-email="{esc(SITE_EMAIL)}" data-wa="{WA}">
+  <fieldset><legend>{esc(ui['qSecCompany'])}</legend>
+    <div class="qgrid">
+      <div class="qf"><label for="qCompany">{esc(ui['qCompany'])} <abbr title="*">*</abbr></label><input id="qCompany" name="company" type="text" autocomplete="organization" maxlength="120" required><p class="err" id="err-qCompany" role="alert" hidden></p></div>
+      <div class="qf"><label for="qContact">{esc(ui['qContact'])} <abbr title="*">*</abbr></label><input id="qContact" name="contact" type="text" autocomplete="name" maxlength="80" required><p class="err" id="err-qContact" role="alert" hidden></p></div>
+      <div class="qf"><label for="qPhone">{esc(ui['qPhone'])} <abbr title="*">*</abbr></label><input id="qPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="{esc(ui['qPhoneHint'])}" maxlength="20" required><p class="err" id="err-qPhone" role="alert" hidden></p></div>
+    </div>
+  </fieldset>
+  <fieldset><legend>{esc(ui['qSecProject'])}</legend>
+    <div class="qgrid">
+      <div class="qf"><label for="qRegion">{esc(ui['qRegion'])} <abbr title="*">*</abbr></label><select id="qRegion" name="region" required><option value="">{esc(ui['qRegionPick'])}</option>{regions}</select><p class="err" id="err-qRegion" role="alert" hidden></p></div>
+      <div class="qf"><label for="qLocation">{esc(ui['qLocation'])} <abbr title="*">*</abbr></label><input id="qLocation" name="location" type="text" maxlength="160" placeholder="{esc(ui['qLocationPh'])}" required><p class="err" id="err-qLocation" role="alert" hidden></p></div>
+      <div class="qf"><label for="qStart">{esc(ui['qStart'])} <abbr title="*">*</abbr></label><input id="qStart" name="start" type="date" required><p class="err" id="err-qStart" role="alert" hidden></p></div>
+      <div class="qf"><label for="qDays">{esc(ui['qDuration'])} <abbr title="*">*</abbr></label><input id="qDays" name="days" type="number" inputmode="numeric" min="1" max="3650" step="1" required><p class="err" id="err-qDays" role="alert" hidden></p></div>
+    </div>
+  </fieldset>
+  <fieldset id="qEquip"><legend>{esc(ui['qSecEquip'])} <abbr title="*">*</abbr></legend>
+    <div class="qpick">
+      <div class="qf"><label for="qSearch">{esc(ui['qPickLbl'])}</label><input id="qSearch" type="search" autocomplete="off" placeholder="{esc(ui['qPickPh'])}"></div>
+      <div class="qf"><label for="qCat">{esc(ui['qCatLbl'])}</label><select id="qCat"><option value="">{esc(ui['qCatAll'])}</option>{cats}</select></div>
+    </div>
+    <ul id="qResults" class="qresults" aria-label="{esc(ui['qPickLbl'])}"></ul>
+    <ul id="qSel" class="qsel"></ul>
+    <p class="hint" id="qNone">{esc(ui['qNone'])}</p>
+    <p class="err" id="err-qEquip" role="alert" hidden></p>
+    <button type="button" class="btn btn-ghost btn-sm" id="qClear" hidden>{esc(ui['qClear'])}</button>
+  </fieldset>
+  <fieldset><legend>{esc(ui['qSecMore'])}</legend>
+    <div class="qf"><label for="qNotes">{esc(ui['qNotes'])}</label><textarea id="qNotes" name="notes" rows="3" maxlength="800" placeholder="{esc(ui['qNotesPh'])}"></textarea></div>
+    <label class="chk"><input type="checkbox" id="qVat"> {esc(ui['qVat'])}</label>
+  </fieldset>
+  <div class="q-act">
+    <a class="btn btn-wa btn-lg" id="qSend" href="{wa_plain}" target="_blank" rel="noopener">{esc(ui['qSend'])}</a>
+    <button type="button" class="btn btn-ghost btn-lg" id="qCopy">{esc(ui['qCopy'])}</button>
+    {mail}
+  </div>
+  <p class="q-status" id="qStatus" role="status" aria-live="polite"></p>
+  <p class="hint">{esc(ui['qNoStore'])}</p>
+</form>
+</div></main>"""
+
+def offers_body(ui):
+    lang = ui["lang"]
+    bulk = wa_msg_link("مرحباً، أرغب بالاستفسار عن أسعار الإيجار طويل الأمد / بالكميات للمعدات الصناعية." if lang=="ar"
+                       else "Hello, I would like to ask about long-term / bulk rental pricing for industrial equipment.")
+    return f"""
+<main class="page"><div class="wrap">
+<p class="crumb"><a href="index.html">{esc(ui['crumbHome'])}</a> / {esc(ui['navOffers'])}</p>
+<h1>{esc(ui['offersH1'])}</h1>
+<p class="q-lead">{esc(ui['offersLead'])}</p>
+<div id="offersList" class="offers-list"></div>
+<section id="offersEmpty" class="soon" hidden>
+  <div class="soon-ic" aria-hidden="true">⏳</div>
+  <h2>{esc(ui['offersEmptyH'])}</h2>
+  <p>{esc(ui['offersEmptyP'])}</p>
+  <p>{esc(ui['offersBulkP'])}</p>
+  <a class="btn btn-wa btn-lg" href="{bulk}" target="_blank" rel="noopener">{esc(ui['offersBulkBtn'])}</a>
+</section>
+<noscript><p class="note">{esc(ui['qNoJs'])} <a href="https://wa.me/{WA}" dir="ltr">{PHONE_DISPLAY}</a></p></noscript>
+</div></main>"""
+
+def projects_body(ui):
+    lang = ui["lang"]
+    byslug = {i["slug"]: i for i in ITEMS}
+    ask = wa_msg_link("مرحباً، أرغب بالاطلاع على أعمالكم السابقة ومشاريع مشابهة." if lang=="ar"
+                      else "Hello, I would like to see your past work and similar projects.")
+    pre = "../" if lang=="ar" else "../"   # not used for item links (same dir tree below)
+    if not PROJECTS:
+        inner = f"""<section class="soon">
+  <div class="soon-ic" aria-hidden="true">🏗️</div>
+  <h2>{esc(ui['projectsEmptyH'])}</h2>
+  <p>{esc(ui['projectsEmptyP'])}</p>
+  <a class="btn btn-wa btn-lg" href="{ask}" target="_blank" rel="noopener">{esc(ui['projectsEmptyBtn'])}</a>
+</section>"""
+    else:
+        cards = ""
+        asset_pre = "" if lang=="ar" else "../"
+        item_pre = "item/" if lang=="ar" else "item/"
+        for pr in PROJECTS:
+            def L(v):
+                v = v or {}
+                return (v.get("ar") or "") if lang=="ar" else (v.get("en") or v.get("ar") or "")
+            title = L(pr["title"]); city = L(pr.get("city")); desc = L(pr.get("description"))
+            photos = "".join(f'<img src="{asset_pre}{esc(ph)}" alt="{esc(title)}" loading="lazy" decoding="async">' for ph in pr["photos"])
+            its = ""
+            if pr.get("items"):
+                links = "".join(f'<a href="{item_pre}{esc(sl)}.html">{esc(byslug[sl]["name"] if lang=="ar" else byslug[sl]["nameEn"])}</a>' for sl in pr["items"] if sl in byslug)
+                if links: its = f'<p class="pj-items"><b>{esc(ui["projectItems"])}:</b> {links}</p>'
+            meta = " · ".join(x for x in [city, fmt_date(pr["date"], lang) if pr.get("date") else ""] if x)
+            cards += f"""<article class="pj">
+  <div class="pj-ph{' pj-multi' if len(pr['photos'])>1 else ''}">{photos}</div>
+  <div class="pj-b"><h2>{esc(title)}</h2>{f'<p class="pj-meta">{esc(meta)}</p>' if meta else ''}{f'<p>{esc(desc)}</p>' if desc else ''}{its}</div>
+</article>"""
+        inner = f'<div class="pj-grid">{cards}</div>'
+    return f"""
+<main class="page"><div class="wrap">
+<p class="crumb"><a href="index.html">{esc(ui['crumbHome'])}</a> / {esc(ui['navProjects'])}</p>
+<h1>{esc(ui['projectsH1'])}</h1>
+<p class="q-lead">{esc(ui['projectsLead'])}</p>
+{inner}
+</div></main>"""
+
+def reviews_section(ui):
+    rv = REVIEWS.get("reviews") or []
+    if not rv: return ""
+    lang = ui["lang"]
+    cards = ""
+    for r in rv[:5]:
+        label = f"{r['stars']}/5"
+        cards += f"""<figure class="rv"><div class="rv-h">{stars_html(r['stars'], label)}<span class="rv-n">{esc(r['name'])}</span></div>
+<blockquote lang="{esc(r.get('lang') or 'ar')}">{esc(r['text'])}</blockquote><figcaption>{esc(fmt_date(r['date'], lang))}</figcaption></figure>"""
+    return f"""<section class="reviews wrap" aria-labelledby="h-rv">
+  <h2 id="h-rv">{esc(ui['reviewsH'])}</h2>
+  <p class="note">{esc(ui['reviewsNote'])}</p>
+  <div class="rv-grid">{cards}</div>
+  <p><a class="btn btn-ghost" href="{MAPS_URL}" target="_blank" rel="noopener">{esc(ui['allReviews'])}</a></p>
+</section>"""
+
+def quick_links(ui, depth):
+    q, o, j = (pg(ui, depth, f) for f in ("quote.html","offers.html","projects.html"))
+    return f"""<section class="quick wrap" aria-labelledby="h-quick">
+  <h2 id="h-quick" class="sr">{esc(ui['quickH'])}</h2>
+  <a class="qk" href="{q}"><b>{esc(ui['qQuoteT'])}</b><span>{esc(ui['qQuoteD'])}</span></a>
+  <a class="qk" href="{o}"><b>{esc(ui['qOffersT'])}</b><span>{esc(ui['qOffersD'])}</span></a>
+  <a class="qk" href="{j}"><b>{esc(ui['qProjT'])}</b><span>{esc(ui['qProjD'])}</span></a>
+</section>"""
+
+def hero_rating(ui):
+    return f"""<div class="g-badge">
+      <a class="rating" href="{MAPS_URL}" target="_blank" rel="noopener" aria-label="{esc(ui['ratingLbl'])} {RATING} ({REVIEW_N} {esc(ui['reviews'])})">
+        <strong>{RATING}</strong> {stars_html(RATING, RATING+'/5')} <span>{esc(ui['ratingLbl'])}</span> <small>({REVIEW_N} {esc(ui['reviews'])})</small>
+      </a>
+      <a class="g-write" href="{WRITE_REVIEW}" target="_blank" rel="noopener">{esc(ui['writeReview'])}</a>
+    </div>"""
 
 def write(path, text):
     path=Path(path); path.parent.mkdir(parents=True, exist_ok=True)
@@ -578,6 +858,7 @@ def home_page(lang):
       <a class="btn btn-lg btn-ghost-d hide-sm" href="tel:+{WA}" dir="ltr">{PHONE_DISPLAY}</a>
       <a class="btn btn-lg btn-ghost-d hide-sm" href="tel:+{PHONE2}" dir="ltr">{PHONE2_DISPLAY}</a>
     </div>
+    {hero_rating(ui)}
     <ul class="stats" aria-label="summary">
       <li><b id="statItems">—</b><span>{esc(ui['statItems'])}</span></li>
       <li><b id="statCats">—</b><span>{esc(ui['statCats'])}</span></li>
@@ -587,6 +868,7 @@ def home_page(lang):
   </div>
 </section>
 <main>
+{quick_links(ui, depth)}
 <section id="catalog" class="wrap catalog" aria-labelledby="h-cat">
   <h2 id="h-cat" class="sr">{esc(ui['navEquip'])}</h2>
   <div class="tools">
@@ -610,6 +892,7 @@ def home_page(lang):
     <a class="btn btn-wa" id="emptyWa" target="_blank" rel="noopener">{esc(ui['emptyWa'])}</a>
   </div>
 </section>
+{reviews_section(ui)}
 <section id="terms" class="terms">
   <div class="wrap">
     <h2>{esc(ui['how'])}</h2>
@@ -627,13 +910,13 @@ def home_page(lang):
     dest = ROOT/"index.html" if lang=="ar" else ROOT/"en/index.html"
     write(dest, page)
 
-def static_page(lang, kind, title_key, desc_key, body_fn):
+def static_page(lang, kind, title_key, desc_key, body_fn, scripts=()):
     ui=UI[lang]; depth=0 if lang=="ar" else 1
     canonical=alt_url(lang, kind)
     h=head(ui, ui[title_key], ui[desc_key], canonical, depth, extra=hreflang(lang, kind))
     root = './' if depth==0 else '../'
     asset = 'assets/' if depth==0 else '../assets/'
-    page=h+f'<body data-root="{root}" data-asset="{asset}" data-page="{kind}">\n'+header(ui, depth, kind, has_cart=False)+body_fn(ui)+chrome_end(ui, depth, has_bar=False)
+    page=h+f'<body data-root="{root}" data-asset="{asset}" data-page="{kind}">\n'+header(ui, depth, kind, has_cart=False)+body_fn(ui)+chrome_end(ui, depth, has_bar=False, scripts=scripts)
     dest = (ROOT/f"{kind}.html") if lang=="ar" else (ROOT/"en"/f"{kind}.html")
     write(dest, page)
 
@@ -835,14 +1118,25 @@ def credits_body(ui):
 
 
 def sitemap():
-    urls=[f"{SITE}/", f"{SITE}/about.html", f"{SITE}/terms.html", f"{SITE}/privacy.html", f"{SITE}/credits.html",
-          f"{SITE}/en/", f"{SITE}/en/about.html", f"{SITE}/en/terms.html", f"{SITE}/en/privacy.html", f"{SITE}/en/credits.html"]
+    urls=[f"{SITE}/", f"{SITE}/en/"]
+    for k in ("quote","offers","projects","about","terms","privacy","credits"):
+        urls += [f"{SITE}/{k}.html", f"{SITE}/en/{k}.html"]
     for it in ITEMS:
         urls.append(f"{SITE}/item/{it['slug']}.html")
         urls.append(f"{SITE}/en/item/{it['slug']}.html")
     body="\n".join(f"  <url><loc>{u}</loc></url>" for u in urls)
     write(ROOT/"sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+body+"\n</urlset>\n")
     print("sitemap urls", len(urls))
+    write(ROOT/"robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+    cn = ROOT/"CNAME"
+    if CUSTOM_DOMAIN:
+        write(cn, CUSTOM_DOMAIN+"\n")
+    elif cn.exists():
+        cn.unlink()
+    mf = ROOT/"manifest.webmanifest"
+    m = mf.read_text(encoding="utf-8")
+    m2 = re.sub(r'"id":\s*"[^"]*"', '"id": "%s"' % ("/" if CUSTOM_DOMAIN else "/raqam-wahed-rental/"), m, count=1)
+    if m2 != m: mf.write_text(m2, encoding="utf-8")
 
 def main():
     print("OG images...")
@@ -856,9 +1150,13 @@ def main():
         ("terms","termsTitle","termsDesc", terms_body),
         ("privacy","privacyTitle","privacyDesc", privacy_body),
         ("credits","creditsTitle","creditsDesc", credits_body),
+        ("quote","quoteTitle","quoteDesc", quote_body),
+        ("offers","offersTitle","offersDesc", offers_body),
+        ("projects","projectsTitle","projectsDesc", projects_body),
     ]:
-        static_page("ar", kind, tk, dk, fn)
-        static_page("en", kind, tk, dk, fn)
+        sc = {"quote":("quote.js",), "offers":("offers-page.js",)}.get(kind, ())
+        static_page("ar", kind, tk, dk, fn, sc)
+        static_page("en", kind, tk, dk, fn, sc)
     # clean old item dirs
     for d in (ROOT/"item", ROOT/"en"/"item"):
         if d.exists(): shutil.rmtree(d)

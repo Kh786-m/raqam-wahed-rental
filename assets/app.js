@@ -38,7 +38,9 @@ ar:{
   shareFail:'ما قدرنا ننسخ الرابط', shareText:'{name} — للإيجار في السعودية من رقم واحد لتأجير المعدات الصناعية',
   detailsOf:'تفاصيل ', back:'العودة إلى المعدات', related:'معدات مشابهة',
   day1:'يوم واحد', day2:'يومان', days3:'{n} أيام', daysN:'{n} يوم',
-  withOp:' (مع مشغّل)'
+  withOp:' (مع مشغّل)',
+  offerPct:'خصم {n}٪', offerSpecial:'عرض خاص', offerNote:'عرض ساري: ', seeOffers:'التفاصيل',
+  addQuote:'أضف لطلب عرض سعر (شركات)', quoteAdded:'أُضيفت إلى طلب عرض السعر', quoteHas:'المعدة موجودة في طلب عرض السعر', openQuote:'فتح الطلب'
 },
 en:{
   all:'All', allEquip:'All equipment', equipWord:'items', currency:'SAR', perDay:'SAR / day', perDayShort:'SAR/day',
@@ -67,7 +69,9 @@ en:{
   shareFail:'Could not copy the link', shareText:'{name} — for rent in Saudi Arabia from Raqam Wahed Industrial Equipment Rental',
   detailsOf:'Details: ', back:'Back to equipment', related:'Similar equipment',
   day1:'1 day', day2:'2 days', days3:'{n} days', daysN:'{n} days',
-  withOp:' (with operator)'
+  withOp:' (with operator)',
+  offerPct:'{n}% off', offerSpecial:'Special offer', offerNote:'Active offer: ', seeOffers:'Details',
+  addQuote:'Add to business quote', quoteAdded:'Added to your quote request', quoteHas:'Already in your quote request', openQuote:'Open request'
 }
 };
 function t(k, vars){
@@ -125,7 +129,21 @@ function imgHtml(it,eager){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function waLink(msg){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(msg);}
-function toast(msg){var el=$('#toast'); if(!el) return; el.textContent=msg; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.remove('on');},2200);}
+function toast(msg,href,linkText){var el=$('#toast'); if(!el) return; el.textContent=msg; if(href){var a=document.createElement('a'); a.href=href; a.textContent=linkText; el.appendChild(document.createTextNode(' ')); el.appendChild(a);} el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.remove('on');},href?4200:2200);}
+/* ---- offers (data/offers.json -> assets/offers.js); filtered here so expiry needs no rebuild ---- */
+var RIYADH=new Date(Date.now()+3*3600*1000).toISOString().slice(0,10);
+function activeOffers(){return (window.OFFERS||[]).filter(function(o){return o.active!==false&&(!o.start||o.start<=RIYADH)&&(!o.end||RIYADH<=o.end);});}
+function offerFor(slug){var best=null; activeOffers().forEach(function(o){ if((o.items||[]).indexOf(slug)>-1&&(!best||(o.discountPercent||0)>(best.discountPercent||0))) best=o;}); return best;}
+function offerTag(o){return o.discountPercent!=null?t('offerPct',{n:o.discountPercent}):t('offerSpecial');}
+function offerTitle(o){return (o.title&&(o.title[LANG]||o.title.ar))||'';}
+function pageUrl(f){return ROOT+(LANG==='en'?'en/':'')+f;}
+/* ---- business quote list (device-only localStorage, read by quote.js) ---- */
+function addToQuote(slug){
+  var L=[]; try{L=JSON.parse(localStorage.getItem('rw_quote')||'[]'); if(!Array.isArray(L)) L=[];}catch(e){L=[];}
+  if(L.some(function(x){return x&&x.s===slug;})){toast(t('quoteHas'),pageUrl('quote.html'),t('openQuote')); return;}
+  L.push({s:slug,q:1}); try{localStorage.setItem('rw_quote',JSON.stringify(L));}catch(e){}
+  toast(t('quoteAdded'),pageUrl('quote.html'),t('openQuote'));
+}
 
 function tail(){ return '\n'+t('waName')+(S.name.trim()||'—')+'\n'+t('waLoc')+(S.loc.trim()||'—'); }
 function msgOrder(list){
@@ -181,11 +199,13 @@ function renderGrid(){
   var r=filtered(), h='';
   r.forEach(function(it,ix){
     var priced=it.price!=null, href=itemHref(it);
-    h+='<article class="card" data-id="'+it.id+'"><a class="card-img" href="'+href+'" aria-label="'+esc(t('detailsOf')+itemName(it))+'">'+imgHtml(it,ix<4)+'</a>'+
+    var of=offerFor(it.slug);
+    h+='<article class="card" data-id="'+it.id+'">'+(of?'<span class="offer-tag">'+esc(offerTag(of))+'</span>':'')+'<a class="card-img" href="'+href+'" aria-label="'+esc(t('detailsOf')+itemName(it))+'">'+imgHtml(it,ix<4)+'</a>'+
       '<div class="card-b"><h3><a href="'+href+'">'+esc(itemName(it))+'</a></h3><span class="tag">'+esc(itemCat(it))+'</span>'+(itemDesc(it)?'<p class="desc">'+esc(itemDesc(it))+'</p>':'')+
       (priced?'<div class="price"><b>'+fmt(it.price)+'</b><span>'+t('perDay')+'</span></div><p class="vat-note">'+t('vatNote')+'</p>':'<div class="price req"><b>'+t('priceOnReq')+'</b></div>')+
       '<div class="card-act">'+(priced?'<a class="btn btn-primary" href="'+href+'#order">'+t('calcOrder')+'</a><button class="btn" type="button" data-add="'+it.id+'">'+t('addCart')+'</button>'
-        :'<a class="btn btn-wa" target="_blank" rel="noopener" href="'+waLink(msgInquiry(it))+'">'+t('askPrice')+'</a>')+'</div></div></article>';
+        :'<a class="btn btn-wa" target="_blank" rel="noopener" href="'+waLink(msgInquiry(it))+'">'+t('askPrice')+'</a>')+'</div>'+
+      '<button class="qadd" type="button" data-quote="'+esc(it.slug)+'">+ '+t('addQuote')+'</button></div></article>';
   });
   gridEl.innerHTML=h;
   var cnt=$('#count');
@@ -202,6 +222,7 @@ if(chipsEl){
 if(gridEl){
   gridEl.addEventListener('click',function(e){
     var a=e.target.closest('[data-add]'); if(a){addToCart(+a.dataset.add,false);}
+    var q=e.target.closest('[data-quote]'); if(q){addToQuote(q.dataset.quote);}
   });
   var qt; var qel=$('#q'); if(qel) qel.addEventListener('input',function(e){clearTimeout(qt);var v=e.target.value;qt=setTimeout(function(){S.q=v;renderGrid();},120);});
   var so=$('#sort'); if(so) so.addEventListener('change',function(e){S.sort=e.target.value;renderGrid();});
@@ -289,16 +310,18 @@ if(oc2) oc2.addEventListener('click',openCart);
 /* ---- item page calculator + share ---- */
 function fillOrderBox(box, it){
   var priced=it.price!=null;
-  var html='';
+  var html='', of=offerFor(it.slug);
+  if(of) html+='<p class="offer-note"><span class="offer-tag-i">'+esc(offerTag(of))+'</span> '+t('offerNote')+esc(offerTitle(of))+' <a href="'+pageUrl('offers.html')+'">'+t('seeOffers')+'</a></p>';
+  var qbtn='<button class="btn btn-ghost" type="button" id="quoteBtn">+ '+t('addQuote')+'</button>';
   if(priced){
-    html='<div class="form-g">'+datesHtml()+
+    html+='<div class="form-g">'+datesHtml()+
       '<label class="chk"><input type="checkbox" id="fDel"'+(S.delivery?' checked':'')+'> '+t('delivery')+'</label>'+
       '<label class="chk"><input type="checkbox" id="fOp"> '+t('operator')+'</label>'+
       whoHtml()+'</div><div class="sum" id="sum" aria-live="polite"></div>'+
-      '<div class="d-act"><a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">'+t('orderWa')+'</a><button class="btn" type="button" id="addBtn">'+t('addCart')+'</button></div>';
+      '<div class="d-act"><a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">'+t('orderWa')+'</a><button class="btn" type="button" id="addBtn">'+t('addCart')+'</button>'+qbtn+'</div>';
   }else{
-    html='<p class="hint">'+t('crewHint')+'</p><div class="form-g">'+whoHtml()+'</div>'+
-      '<div class="d-act"><a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">'+t('askPriceWa')+'</a></div>';
+    html+='<p class="hint">'+t('crewHint')+'</p><div class="form-g">'+whoHtml()+'</div>'+
+      '<div class="d-act"><a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">'+t('askPriceWa')+'</a>'+qbtn+'</div>';
   }
   box.innerHTML=html;
   var upd=function(){
@@ -315,6 +338,7 @@ function fillOrderBox(box, it){
   };
   bindShared(box,upd);
   var op=$('#fOp',box); if(op) op.addEventListener('change',upd);
+  var qb=$('#quoteBtn',box); if(qb) qb.addEventListener('click',function(){addToQuote(it.slug);});
   var ab=$('#addBtn',box); if(ab) ab.addEventListener('click',function(){addToCart(it.id,S.curOp);});
   upd();
 }
@@ -369,5 +393,5 @@ if(location.hash==='#catalog' && $('#catalog')) $('#catalog').scrollIntoView();
 if(location.hash==='#order' && $('#orderBox')) $('#orderBox').scrollIntoView({block:'start'});
 if(location.hash==='#contact' && $('#contact')) $('#contact').scrollIntoView();
 
-window.__rw={calc:calc,days:days,S:S,t:t,LANG:LANG};
+window.__rw={activeOffers:activeOffers,offerFor:offerFor,calc:calc,days:days,S:S,t:t,LANG:LANG};
 })();
