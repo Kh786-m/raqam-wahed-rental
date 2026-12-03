@@ -705,13 +705,6 @@
       "provider": "wikimedia"
     },
     {
-      "slug": "road-line-marking-machine",
-      "name": "ماكينة تخطيط إسفلت",
-      "nameEn": "Road line-marking machine",
-      "shared_from": null,
-      "missing": true
-    },
-    {
       "slug": "trencher-skid-steer",
       "name": "بوكات ترنشر",
       "nameEn": "Trencher skid steer (Bobcat)",
@@ -864,13 +857,6 @@
       "slug": "plumbing-pipe-welder",
       "name": "ماكينة لحام سباكة",
       "nameEn": "Plumbing pipe welder",
-      "shared_from": null,
-      "missing": true
-    },
-    {
-      "slug": "electric-cutter-25",
-      "name": "مقص كهرباء 25",
-      "nameEn": "Electric cutter 25",
       "shared_from": null,
       "missing": true
     },
@@ -1030,13 +1016,6 @@
       "license": "Public Domain",
       "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
       "provider": "wikimedia"
-    },
-    {
-      "slug": "grooving-machine",
-      "name": "ماكينة جروف",
-      "nameEn": "Grooving machine",
-      "shared_from": null,
-      "missing": true
     },
     {
       "slug": "pipe-threading-machine",
@@ -1234,13 +1213,6 @@
       "provider": "wikimedia"
     },
     {
-      "slug": "electric-cutter-32",
-      "name": "مقص كهرباء 32",
-      "nameEn": "Electric cutter 32",
-      "shared_from": null,
-      "missing": true
-    },
-    {
       "slug": "rebar-bender-32mm",
       "name": "ضعاجة حديد 32 ملي",
       "nameEn": "Rebar bender 32 mm",
@@ -1323,13 +1295,6 @@
       "provider": "wikimedia"
     },
     {
-      "slug": "tile-vibrator",
-      "name": "هزاز سيراميك",
-      "nameEn": "Tile vibrator",
-      "shared_from": null,
-      "missing": true
-    },
-    {
       "slug": "work-floodlight",
       "name": "كشاف كهرباء",
       "nameEn": "Electric floodlight",
@@ -1403,20 +1368,6 @@
       "license": "CC BY-SA",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "provider": "wikimedia"
-    },
-    {
-      "slug": "asphalt-line-marking-with-operator",
-      "name": "تخطيط اسفلت مع عامل",
-      "nameEn": "Asphalt line marking with operator",
-      "shared_from": null,
-      "missing": true
-    },
-    {
-      "slug": "core-drilling",
-      "name": "فتحات كور",
-      "nameEn": "Core drilling",
-      "shared_from": null,
-      "missing": true
     }
   ],
   "sources": [
