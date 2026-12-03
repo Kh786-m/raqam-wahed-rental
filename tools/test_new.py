@@ -46,6 +46,10 @@ def shipped(base, shots):
                 sw = pg.locator('a.lang-link'); other = 'en' if lang == 'ar' else 'ar'
                 href = urllib.parse.urljoin(pg.url, sw.get_attribute('href'))
                 ok(href.rstrip('/') == url(base, kind, other).rstrip('/'), f'{tag}: language switch -> {href.replace(base, "/")}')
+                brand = urllib.parse.urljoin(pg.url, pg.locator('a.brand').get_attribute('href'))
+                ok(brand.rstrip('/') == url(base, '', lang).rstrip('/') or brand == url(base, '', lang) or brand == url(base, 'index', lang), f'{tag}: brand link goes home ({brand})')
+                eqh = urllib.parse.urljoin(pg.url, pg.locator('.top-nav a').first.get_attribute('href'))
+                ok(eqh.split('#')[0].rstrip('/') in (url(base, '', lang).rstrip('/'), url(base, 'index', lang)) and eqh.endswith('#catalog'), f'{tag}: equipment nav link goes to home catalog ({eqh})')
                 for k2 in ('quote', 'offers', 'projects'):
                     ok(pg.locator(f'footer a[href$="{k2}.html"]').count() == 1, f'{tag}: footer link {k2}')
                 if not mob:

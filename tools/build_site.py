@@ -313,10 +313,10 @@ def lang_switch(ui, depth, kind, slug=None):
 
 def header(ui, depth, current, has_cart=False, slug=None):
     p=prefix(depth)
-    home = p if ui["lang"]=="ar" else f"{p}en/"
+    home = (p or "./") if ui["lang"]=="ar" else f"{p}en/"
     if ui["lang"]=="ar":
         eq, ab, te, co = f"{p}#catalog", f"{p}about.html", f"{p}terms.html", f"{p}#contact"
-        if current in ("about","terms","privacy","item"):
+        if current in ("item",)+STATIC_KINDS:
             eq, co = f"{p}#catalog".replace("#", "index.html#") if depth==0 else f"{p}index.html#catalog", f"{p}index.html#contact" if depth>=1 or current!="home" else f"{p}#contact"
             if depth==0 and current!="home":
                 eq, co = "index.html#catalog", "index.html#contact"
@@ -338,7 +338,7 @@ def header(ui, depth, current, has_cart=False, slug=None):
             eq, ab, te, co, home = "#catalog", "about.html", "terms.html", "#contact", "./"
         elif depth==1:
             eq, ab, te, co, home = "./#catalog" if current!="item" else "./index.html#catalog", "about.html", "terms.html", "./#contact" if current!="item" else "index.html#contact", "./"
-            if current in ("about","terms","privacy"):
+            if current in STATIC_KINDS:
                 eq, co, home = "index.html#catalog", "index.html#contact", "./"
         else:  # en/item
             eq, ab, te, co, home = "../index.html#catalog", "../about.html", "../terms.html", "../index.html#contact", "../"
