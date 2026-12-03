@@ -42,101 +42,103 @@ def prefix(depth):
 
 UI = {
 "ar": dict(lang="ar", dir="rtl", locale="ar_SA",
-    brand="رقم واحد", brandSub="تأجير المعدات", brandFull="رقم واحد لتأجير المعدات",
+    brand="رقم واحد", brandSub="تأجير المعدات الصناعية", brandFull="رقم واحد لتأجير المعدات الصناعية",
     navEquip="المعدات", navAbout="من نحن", navTerms="الشروط", navContact="تواصل معنا",
     wa="واتساب", cart="السلة", call="اتصال", skip="انتقل إلى المعدات",
-    heroEyebrow="تبوك • المملكة العربية السعودية",
-    heroH1="تأجير معدات البناء والهدم والطاقة في تبوك",
-    heroLead="اختر المعدة، حدّد أيام الإيجار، وأرسل طلبك مباشرة على واتساب. توصيل للموقع ومشغّل متخصص عند الحاجة.",
+    heroEyebrow="في جميع مناطق المملكة العربية السعودية",
+    heroH1="رقم واحد | تأجير المعدات الصناعية",
+    heroLead="أكثر من 100 معدة صناعية للإيجار اليومي في جميع مناطق المملكة. اختر المعدة وحدد أيام الإيجار، وأرسل طلبك على واتساب. نخدم جميع مناطق المملكة، والتوصيل خارج تبوك حسب الاتفاق. مشغّل متخصص عند الحاجة.",
     browse="تصفّح المعدات", waUs="راسلنا على واتساب", callDirect="اتصال مباشر",
     statItems="معدة للإيجار", statCats="قسم متخصص",
-    deliveryStat="توصيل للموقع (للطلب)", opStat="إضافة عند طلب مشغّل",
+    regionStat="كل المناطق", regionStatLabel="المملكة العربية السعودية", opStat="إضافة عند طلب مشغّل",
     searchPh="ابحث: مولد، هيلتي، كمبروسر، سقالة…", searchSr="ابحث عن معدة",
     sortSr="الترتيب", sortDef="الترتيب الافتراضي", sortAsc="السعر: من الأقل", sortDesc="السعر: من الأعلى",
     catPrev="الأقسام السابقة", catNext="الأقسام التالية",
     empty="ما لقينا معدة بهذا الاسم.", emptyWa="اسألنا على واتساب عن المعدة",
     how="كيف يتم الإيجار؟",
     step1="اختر المعدة وحدّد تاريخ البداية والنهاية — يُحتسب اليوم الأول واليوم الأخير.",
-    step2="أضف التوصيل للموقع (+100 ر.س للطلب) أو مشغّل المعدة (+50% من قيمة الإيجار) إن احتجت.",
+    step2="أضف مشغّل المعدة (+50% من قيمة الإيجار) إن احتجت. نخدم جميع مناطق المملكة، والتوصيل خارج تبوك حسب الاتفاق. التوصيل داخل تبوك 100 ر.س للطلب.",
     step3="اضغط «اطلب عبر واتساب» وتصلنا رسالة جاهزة بالتفاصيل، ونؤكد معك السعر والتوفّر.",
     notePrices="الأسعار المعروضة للإيجار اليومي وتقديرية، ويتم تأكيدها عند التواصل. المعدات المصنّفة «معدة + عامل» سعرها حسب الطلب.",
     vat="الأسعار غير شاملة ضريبة القيمة المضافة 15٪",
     later="يُضاف لاحقاً",
     legal="الاسم النظامي",
-    contact="تواصل معنا", contactLead="رقم واحد لتأجير المعدات — تبوك، المملكة العربية السعودية",
-    city="المدينة", cityVal="تبوك، المملكة العربية السعودية",
+    contact="تواصل معنا", contactLead="رقم واحد لتأجير المعدات الصناعية — نخدم جميع مناطق المملكة العربية السعودية",
+    city="المقر / الفرع", cityVal="تبوك، المملكة العربية السعودية",
+    serviceArea="مناطق الخدمة", serviceAreaVal="جميع مناطق المملكة العربية السعودية",
     district="الحي / العنوان", hours="ساعات العمل", hoursVal="تُعرض ساعات العمل وتحديثاتها على صفحة خرائط Google.",
     hoursNote="عند مراجعة الصفحة ظهر أنها تُفتح يوم الخميس الساعة 6:00 ص، والجدول الأسبوعي الكامل على الخرائط.",
     phone="هاتف", cr="السجل التجاري", vatId="الرقم الضريبي",
     plusCode="رمز Plus Code", mapsBtn="عرض على الخريطة", dirBtn="الاتجاهات",
     ratingLbl="تقييم جوجل", reviews="مراجعة", openMaps="صفحة النشاط على خرائط Google",
-    copy="© 2026 رقم واحد لتأجير المعدات. جميع الحقوق محفوظة.",
+    copy="© 2026 رقم واحد لتأجير المعدات الصناعية. جميع الحقوق محفوظة.",
     noscript="يلزم تفعيل جافاسكربت لعرض المعدات. للطلب تواصل واتساب:",
-    aboutTitle="من نحن | رقم واحد لتأجير المعدات في تبوك",
-    aboutDesc="تعرّف على شركة رقم واحد لتأجير المعدات في تبوك: معدات البناء والهدم والطاقة للإيجار اليومي، والطلب عبر واتساب.",
-    termsTitle="الشروط والأحكام | رقم واحد لتأجير المعدات",
-    termsDesc="شروط تأجير المعدات لدى رقم واحد في تبوك: التوصيل، المسؤولية عن الضرر، التأخير، والعربون يُحدد لاحقاً.",
-    privacyTitle="سياسة الخصوصية | رقم واحد لتأجير المعدات",
+    aboutTitle="من نحن | رقم واحد لتأجير المعدات الصناعية",
+    aboutDesc="رقم واحد لتأجير المعدات الصناعية في جميع مناطق المملكة العربية السعودية: معدات البناء والهدم والطاقة للإيجار اليومي، والطلب عبر واتساب. المقر في تبوك.",
+    termsTitle="الشروط والأحكام | رقم واحد لتأجير المعدات الصناعية",
+    termsDesc="شروط تأجير المعدات الصناعية لدى رقم واحد في جميع مناطق المملكة: التوصيل، المسؤولية عن الضرر، التأخير، والعربون يُحدد لاحقاً.",
+    privacyTitle="سياسة الخصوصية | رقم واحد لتأجير المعدات الصناعية",
     privacyDesc="موقع رقم واحد موقع ثابت لا يخزّن طلبات العملاء. الطلب يُرسل عبر واتساب فقط.",
-    homeTitle="رقم واحد | تأجير المعدات في تبوك — مولدات، كمبروسرات، معدات هدم وبناء",
-    homeDesc="شركة رقم واحد لتأجير المعدات في تبوك: أكثر من 100 معدة للإيجار اليومي — مولدات كهرباء، كمبروسرات، معدات هدم وتكسير، لحام، سقالات ورافعات. توصيل للموقع ومشغّل متخصص. اطلب عبر واتساب 0569146444.",
+    homeTitle="رقم واحد | تأجير المعدات الصناعية في المملكة العربية السعودية — مولدات، كمبروسرات، معدات هدم وبناء",
+    homeDesc="رقم واحد لتأجير المعدات الصناعية في جميع مناطق المملكة العربية السعودية: أكثر من 100 معدة للإيجار اليومي — مولدات كهرباء، كمبروسرات، معدات هدم وتكسير، لحام، سقالات ورافعات. نخدم جميع مناطق المملكة، والتوصيل خارج تبوك حسب الاتفاق. اطلب عبر واتساب 0569146444.",
     crumbHome="الرئيسية", back="العودة إلى المعدات", share="شارك", related="معدات مشابهة",
     perDay="ر.س / اليوم", onReq="السعر حسب الطلب", order="اطلب هذه المعدة",
-    ogTitle="رقم واحد | تأجير المعدات في تبوك",
+    ogTitle="رقم واحد | تأجير المعدات الصناعية — جميع مناطق السعودية",
     mapsHoursLink="فتح ساعات العمل على الخرائط",
     langSelf="العربية", langOther="English",
     footerAbout="من نحن", footerTerms="الشروط والأحكام", footerPrivacy="سياسة الخصوصية",
     footerCredits="مصادر الصور",
-    creditsTitle="مصادر الصور | رقم واحد لتأجير المعدات",
+    creditsTitle="مصادر الصور | رقم واحد لتأجير المعدات الصناعية",
     creditsDesc="مؤلف ورخصة ومصدر كل صورة معدات مستخدمة في موقع رقم واحد.",
 ),
 "en": dict(lang="en", dir="ltr", locale="en_SA",
-    brand="Raqam Wahed", brandSub="Equipment Rental", brandFull="Raqam Wahed Equipment Rental",
+    brand="Raqam Wahed", brandSub="Industrial Equipment Rental", brandFull="Raqam Wahed Industrial Equipment Rental",
     navEquip="Equipment", navAbout="About", navTerms="Terms", navContact="Contact",
     wa="WhatsApp", cart="Cart", call="Call", skip="Skip to equipment",
-    heroEyebrow="Tabuk • Saudi Arabia",
-    heroH1="Construction, demolition and power equipment rental in Tabuk",
-    heroLead="Pick an item, choose your rental dates, and send the order on WhatsApp. Site delivery and an operator are available when you need them.",
+    heroEyebrow="Across all regions of Saudi Arabia",
+    heroH1="Raqam Wahed | Industrial Equipment Rental",
+    heroLead="100+ industrial machines for daily hire across all regions of Saudi Arabia. Pick an item, choose your dates, and send the order on WhatsApp. We serve the whole Kingdom; delivery outside Tabuk is by agreement. An operator is available when you need one.",
     browse="Browse equipment", waUs="Message us on WhatsApp", callDirect="Call now",
     statItems="items for rent", statCats="categories",
-    deliveryStat="site delivery (per order)", opStat="added when you request an operator",
+    regionStat="All regions", regionStatLabel="of Saudi Arabia", opStat="added when you request an operator",
     searchPh="Search: generator, Hilti, compressor, scaffold…", searchSr="Search equipment",
     sortSr="Sort", sortDef="Default order", sortAsc="Price: low to high", sortDesc="Price: high to low",
     catPrev="Previous categories", catNext="Next categories",
     empty="No equipment matched that search.", emptyWa="Ask us about this item on WhatsApp",
     how="How rental works",
     step1="Choose the equipment and set start and end dates — the first and last days are both counted.",
-    step2="Add site delivery (+100 SAR per order) or an equipment operator (+50% of the rental) if you need them.",
+    step2="Add an equipment operator (+50% of the rental) if you need one. We serve all regions of Saudi Arabia; delivery outside Tabuk is by agreement. Delivery within Tabuk is 100 SAR per order.",
     step3="Tap “Order via WhatsApp” to send us a ready message with the details; we will confirm price and availability.",
     notePrices="Daily prices shown are estimates and are confirmed when we speak. Items listed as “equipment + operator” are priced on request.",
     vat="Prices exclude 15% VAT",
     later="To be added later",
     legal="Legal name",
-    contact="Contact us", contactLead="Raqam Wahed Equipment Rental — Tabuk, Saudi Arabia",
-    city="City", cityVal="Tabuk, Saudi Arabia",
+    contact="Contact us", contactLead="Raqam Wahed Industrial Equipment Rental — we serve all regions of Saudi Arabia",
+    city="Headquarters / branch", cityVal="Tabuk, Saudi Arabia",
+    serviceArea="Service area", serviceAreaVal="All regions of Saudi Arabia",
     district="District / address", hours="Working hours", hoursVal="Opening hours and any updates are shown on the Google Maps listing.",
     hoursNote="When we checked the listing, it showed Thursday opening at 6:00 a.m. See Google Maps for the full weekly schedule.",
     phone="Phone", cr="Commercial registration", vatId="VAT number",
     plusCode="Plus Code", mapsBtn="View on the map", dirBtn="Directions",
     ratingLbl="Google rating", reviews="reviews", openMaps="Google Maps listing",
-    copy="© 2026 Raqam Wahed Equipment Rental. All rights reserved.",
+    copy="© 2026 Raqam Wahed Industrial Equipment Rental. All rights reserved.",
     noscript="JavaScript is required to view the catalog. To order, WhatsApp:",
-    aboutTitle="About | Raqam Wahed Equipment Rental in Tabuk",
-    aboutDesc="Raqam Wahed (Number One) Equipment Rental in Tabuk: construction, demolition and power equipment for daily hire, ordered via WhatsApp.",
-    termsTitle="Terms | Raqam Wahed Equipment Rental",
-    termsDesc="Equipment rental terms for Raqam Wahed in Tabuk: delivery, damage responsibility, late return, and deposit to be determined later.",
-    privacyTitle="Privacy policy | Raqam Wahed Equipment Rental",
+    aboutTitle="About | Raqam Wahed Industrial Equipment Rental",
+    aboutDesc="Raqam Wahed (Number One) Industrial Equipment Rental across all regions of Saudi Arabia: construction, demolition and power equipment for daily hire, ordered via WhatsApp. Headquarters in Tabuk.",
+    termsTitle="Terms | Raqam Wahed Industrial Equipment Rental",
+    termsDesc="Industrial equipment rental terms for Raqam Wahed across Saudi Arabia: delivery, damage responsibility, late return, and deposit to be determined later.",
+    privacyTitle="Privacy policy | Raqam Wahed Industrial Equipment Rental",
     privacyDesc="This is a static site and does not store customer orders. Orders are sent via WhatsApp only.",
-    homeTitle="Raqam Wahed | Equipment rental in Tabuk — generators, compressors, demolition tools",
-    homeDesc="Raqam Wahed Equipment Rental in Tabuk: 100+ items for daily hire — generators, compressors, demolition tools, welding, scaffolding and lifts. Site delivery and operators. Order on WhatsApp 0569146444.",
+    homeTitle="Raqam Wahed | Industrial Equipment Rental in Saudi Arabia — generators, compressors, demolition tools",
+    homeDesc="Raqam Wahed Industrial Equipment Rental across all regions of Saudi Arabia: 100+ items for daily hire — generators, compressors, demolition tools, welding, scaffolding and lifts. We serve the whole Kingdom; delivery outside Tabuk is by agreement. Order on WhatsApp 0569146444.",
     crumbHome="Home", back="Back to equipment", share="Share", related="Similar equipment",
     perDay="SAR / day", onReq="Price on request", order="Order this item",
-    ogTitle="Raqam Wahed | Equipment rental in Tabuk",
+    ogTitle="Raqam Wahed | Industrial Equipment Rental — all regions of Saudi Arabia",
     mapsHoursLink="Open hours on Google Maps",
     langSelf="English", langOther="العربية",
     footerAbout="About", footerTerms="Terms", footerPrivacy="Privacy policy",
     footerCredits="Image credits",
-    creditsTitle="Image credits | Raqam Wahed Equipment Rental",
+    creditsTitle="Image credits | Raqam Wahed Industrial Equipment Rental",
     creditsDesc="Author, license and source for each equipment photo used on the Raqam Wahed site.",
 )}
 
@@ -315,6 +317,7 @@ def footer(ui, depth):
     </div>
     <div>
       <dl class="info">
+        <div><dt>{esc(ui['serviceArea'])}</dt><dd>{esc(ui['serviceAreaVal'])}</dd></div>
         <div><dt>{esc(ui['city'])}</dt><dd>{esc(city)}</dd></div>
         <div><dt>{esc(ui['district'])}</dt><dd>{esc(addr)}</dd></div>
         <div><dt>{esc(ui['plusCode'])}</dt><dd dir="ltr">{PLUS}</dd></div>
@@ -363,10 +366,10 @@ def chrome_end(ui, depth, has_bar=False):
 def schema_local():
     return json.dumps({
       "@context":"https://schema.org","@type":"LocalBusiness",
-      "name":"رقم واحد | تأجير المعدات",
+      "name":"رقم واحد | تأجير المعدات الصناعية",
       "legalName":LEGAL_NAME,
-      "alternateName":["شركة رقم واحد لتأجير المعدات","Raqam Wahed Equipment Rental"],
-      "description":"تأجير معدات البناء والهدم والطاقة والسباكة في تبوك",
+      "alternateName":["شركة رقم واحد لتأجير المعدات الصناعية","رقم واحد","Raqam Wahed Industrial Equipment Rental"],
+      "description":"تأجير المعدات الصناعية في جميع مناطق المملكة العربية السعودية. المقر / الفرع في تبوك.",
       "telephone":["+966569146444","+966545444125"],
       "address":{"@type":"PostalAddress","streetAddress":"شارع الثلاثين","addressLocality":"الفيصلية الجنوبية، تبوك","postalCode":"47911","addressCountry":"SA"},
       "geo":{"@type":"GeoCoordinates","latitude":LAT,"longitude":LNG},
@@ -374,7 +377,7 @@ def schema_local():
       "vatID":VAT_NO,
       "identifier":{"@type":"PropertyValue","name":"Commercial Registration","propertyID":"CR","value":CR_NO},
       "aggregateRating":{"@type":"AggregateRating","ratingValue":RATING,"reviewCount":str(REVIEW_N),"bestRating":"5"},
-      "areaServed":"تبوك"
+      "areaServed":{"@type":"Country","name":"Saudi Arabia","alternateName":["المملكة العربية السعودية","جميع مناطق المملكة العربية السعودية"]}
     }, ensure_ascii=False)
 
 # ---- pages content (AR/EN about, terms, privacy) ----
@@ -384,15 +387,15 @@ def about_body(ui):
 <main class="page"><div class="wrap prose">
 <p class="crumb"><a href="index.html">{ui['crumbHome']}</a> / {ui['navAbout']}</p>
 <h1>من نحن</h1>
-<p><strong>شركة رقم واحد لتأجير المعدات</strong> نشاط يعمل في تبوك، المملكة العربية السعودية، ويقدّم معدات البناء والهدم والطاقة والسباكة والرصف للإيجار اليومي.</p>
-<p>عنواننا حسب صفحة خرائط Google: <strong>{esc(ADDR_AR)}</strong> (رمز Plus Code: <span dir="ltr">{PLUS}</span>). يعرض هذا الموقع أكثر من 100 معدة في 11 قسماً متخصصاً. تختار المعدة ومدة الإيجار، ثم ترسل طلباً جاهزاً عبر واتساب على الرقم {PHONE_DISPLAY}، ونؤكّد معك التوفّر والسعر قبل التنفيذ.</p>
-<p>يتوفر توصيل داخل تبوك، ويمكن طلب مشغّل للمعدة عند الحاجة. تفاصيل الخدمة في صفحة <a href="terms.html">الشروط والأحكام</a>.</p>
+<p><strong>شركة رقم واحد لتأجير المعدات الصناعية</strong> تقدّم معدات البناء والهدم والطاقة والسباكة والرصف للإيجار اليومي في <strong>جميع مناطق المملكة العربية السعودية</strong>.</p>
+<p>مقرّنا وفرعنا حسب صفحة خرائط Google: <strong>{esc(ADDR_AR)}</strong> (رمز Plus Code: <span dir="ltr">{PLUS}</span>). يعرض هذا الموقع أكثر من 100 معدة في 11 قسماً متخصصاً. تختار المعدة ومدة الإيجار، ثم ترسل طلباً جاهزاً عبر واتساب على الرقم {PHONE_DISPLAY}، ونؤكّد معك التوفّر والسعر قبل التنفيذ.</p>
+<p>نخدم جميع مناطق المملكة، والتوصيل خارج تبوك حسب الاتفاق. ويمكن طلب مشغّل للمعدة عند الحاجة. تفاصيل الخدمة في صفحة <a href="terms.html">الشروط والأحكام</a>.</p>
 <div class="rating-box in-page"><a class="rating" href="{MAPS_URL}" target="_blank" rel="noopener"><strong>{RATING}</strong> ★ {ui['ratingLbl']} <small>({REVIEW_N} {ui['reviews']})</small></a>
 <a class="btn btn-primary" href="{MAPS_URL}" target="_blank" rel="noopener">{ui['openMaps']}</a>
 <a class="btn btn-dir" href="{MAPS_DIR}" target="_blank" rel="noopener">{ui['dirBtn']}</a></div>
 <h2>بيانات النشاط</h2>
 <ul class="facts">
-<li><strong>الاسم التجاري:</strong> رقم واحد | تأجير المعدات</li>
+<li><strong>الاسم التجاري:</strong> رقم واحد | تأجير المعدات الصناعية</li>
 <li><strong>الاسم النظامي:</strong> {esc(LEGAL_NAME)}</li>
 <li><strong>العنوان:</strong> {esc(ADDR_AR)}</li>
 <li><strong>الحي:</strong> {DISTRICT_AR}</li>
@@ -410,15 +413,15 @@ def about_body(ui):
 <main class="page"><div class="wrap prose">
 <p class="crumb"><a href="index.html">{ui['crumbHome']}</a> / {ui['navAbout']}</p>
 <h1>About us</h1>
-<p><strong>Raqam Wahed Equipment Rental</strong> (شركة رقم واحد لتأجير المعدات — “Number One”) rents construction, demolition, power, plumbing and paving equipment by the day in Tabuk, Saudi Arabia.</p>
-<p>Our address, as shown on the Google Maps listing, is <strong>{esc(ADDR_EN)}</strong> (Plus Code: <span dir="ltr">{PLUS}</span>). This site lists 100+ items in 11 categories. Choose an item and rental dates, then send a ready WhatsApp message to {PHONE_DISPLAY}; we confirm availability and price before we proceed.</p>
-<p>Delivery is available within Tabuk, and you can request an operator when needed. See the <a href="terms.html">terms</a> for how rental works.</p>
+<p><strong>Raqam Wahed Industrial Equipment Rental</strong> (شركة رقم واحد لتأجير المعدات الصناعية — “Number One”) rents construction, demolition, power, plumbing and paving equipment by the day <strong>across all regions of Saudi Arabia</strong>.</p>
+<p>Our headquarters / branch, as shown on the Google Maps listing, is <strong>{esc(ADDR_EN)}</strong> (Plus Code: <span dir="ltr">{PLUS}</span>). This site lists 100+ items in 11 categories. Choose an item and rental dates, then send a ready WhatsApp message to {PHONE_DISPLAY}; we confirm availability and price before we proceed.</p>
+<p>We serve all regions of Saudi Arabia; delivery outside Tabuk is by agreement. You can also request an operator when needed. See the <a href="terms.html">terms</a> for how rental works.</p>
 <div class="rating-box in-page"><a class="rating" href="{MAPS_URL}" target="_blank" rel="noopener"><strong>{RATING}</strong> ★ {ui['ratingLbl']} <small>({REVIEW_N} {ui['reviews']})</small></a>
 <a class="btn btn-primary" href="{MAPS_URL}" target="_blank" rel="noopener">{ui['openMaps']}</a>
 <a class="btn btn-dir" href="{MAPS_DIR}" target="_blank" rel="noopener">{ui['dirBtn']}</a></div>
 <h2>Business details</h2>
 <ul class="facts">
-<li><strong>Trading name:</strong> Raqam Wahed | Equipment Rental (رقم واحد | تأجير المعدات)</li>
+<li><strong>Trading name:</strong> Raqam Wahed | Industrial Equipment Rental (رقم واحد | تأجير المعدات الصناعية)</li>
 <li><strong>Legal name:</strong> {esc(LEGAL_NAME)}</li>
 <li><strong>Address:</strong> {esc(ADDR_EN)}</li>
 <li><strong>District:</strong> {DISTRICT_EN}</li>
@@ -439,13 +442,13 @@ def terms_body(ui):
 <main class="page"><div class="wrap prose">
 <p class="crumb"><a href="index.html">{ui['crumbHome']}</a> / {ui['navTerms']}</p>
 <h1>الشروط والأحكام</h1>
-<p>هذه شروط عامة لتأجير المعدات عبر موقع رقم واحد في تبوك. أي بند يحتاج مبلغاً أو تفصيلاً خاصاً بالنشاط وُسم بـ <span class="tbd">يُحدد لاحقاً</span> ولم يُختلق له رقم. يتم تأكيد الشروط معك عند قبول الطلب عبر واتساب.</p>
+<p>هذه شروط عامة لتأجير المعدات الصناعية عبر موقع رقم واحد، الذي يخدم جميع مناطق المملكة العربية السعودية. مقرّ النشاط وفرعه في تبوك. أي بند يحتاج مبلغاً أو تفصيلاً خاصاً بالنشاط وُسم بـ <span class="tbd">يُحدد لاحقاً</span> ولم يُختلق له رقم. يتم تأكيد الشروط معك عند قبول الطلب عبر واتساب.</p>
 <h2>1. طلب الإيجار وتأكيده</h2>
 <p>يعرض الموقع أسعاراً يومية تقديرية. الطلب لا يُعد ملزماً للطرفين إلا بعد تأكيد التوفّر والسعر من خلال واتساب أو الاتصال. المعدات المصنّفة «معدة + عامل» سعرها حسب الطلب.</p>
 <h2>2. مدة الإيجار</h2>
 <p>تُحتسب المدة من تاريخ البداية إلى تاريخ النهاية، بما في ذلك اليوم الأول واليوم الأخير. الحد الأدنى يوم واحد ما لم يُتفق على غير ذلك كتابةً عبر واتساب.</p>
-<h2>3. التوصيل داخل تبوك</h2>
-<p>يتوفر التوصيل للموقع داخل مدينة تبوك مقابل 100 ر.س للطلب (كما هو معلن في الموقع). التوصيل خارج تبوك أو إلى مواقع خاصة <span class="tbd">يُحدد لاحقاً</span>.</p>
+<h2>3. التوصيل ومناطق الخدمة</h2>
+<p>نخدم جميع مناطق المملكة العربية السعودية. التوصيل داخل مدينة تبوك مقابل 100 ر.س للطلب (كما هو معلن في الموقع). التوصيل خارج تبوك حسب الاتفاق.</p>
 <h2>4. مشغّل المعدة</h2>
 <p>عند طلب مشغّل، تُضاف 50٪ من قيمة الإيجار، ما لم يُتفق على غير ذلك عند التأكيد.</p>
 <h2>5. عربون أو تأمين</h2>
@@ -470,13 +473,13 @@ def terms_body(ui):
 <main class="page"><div class="wrap prose">
 <p class="crumb"><a href="index.html">{ui['crumbHome']}</a> / {ui['navTerms']}</p>
 <h1>Terms and conditions</h1>
-<p>These are general terms for renting equipment through the Raqam Wahed site in Tabuk. Any item that needs a business-specific amount is marked <span class="tbd">to be determined later</span> — no figure has been invented. Terms are confirmed with you when the order is accepted on WhatsApp.</p>
+<p>These are general terms for renting industrial equipment through the Raqam Wahed site, which serves all regions of Saudi Arabia. The business headquarters and branch are in Tabuk. Any item that needs a business-specific amount is marked <span class="tbd">to be determined later</span> — no figure has been invented. Terms are confirmed with you when the order is accepted on WhatsApp.</p>
 <h2>1. Orders and confirmation</h2>
 <p>Daily prices on the site are estimates. An order is not binding on either side until availability and price are confirmed on WhatsApp or by phone. Items listed as “equipment + operator” are priced on request.</p>
 <h2>2. Rental period</h2>
 <p>The period runs from the start date to the end date, including both the first and last day. The minimum is one day unless otherwise agreed in writing on WhatsApp.</p>
-<h2>3. Delivery within Tabuk</h2>
-<p>Delivery to a site inside Tabuk is available for 100 SAR per order (as stated on the site). Delivery outside Tabuk or to special sites is <span class="tbd">to be determined later</span>.</p>
+<h2>3. Delivery and service area</h2>
+<p>We serve all regions of Saudi Arabia. Delivery to a site inside Tabuk is available for 100 SAR per order (as stated on the site). Delivery outside Tabuk is by agreement.</p>
 <h2>4. Equipment operator</h2>
 <p>If you request an operator, 50% of the rental is added, unless something else is agreed at confirmation.</p>
 <h2>5. Deposit or security</h2>
@@ -578,7 +581,7 @@ def home_page(lang):
     <ul class="stats" aria-label="summary">
       <li><b id="statItems">—</b><span>{esc(ui['statItems'])}</span></li>
       <li><b id="statCats">—</b><span>{esc(ui['statCats'])}</span></li>
-      <li><b>100 {('ر.س' if lang=='ar' else 'SAR')}</b><span>{esc(ui['deliveryStat'])}</span></li>
+      <li><b>{esc(ui['regionStat'])}</b><span>{esc(ui['regionStatLabel'])}</span></li>
       <li><b>50%</b><span>{esc(ui['opStat'])}</span></li>
     </ul>
   </div>
@@ -634,9 +637,12 @@ def static_page(lang, kind, title_key, desc_key, body_fn):
     dest = (ROOT/f"{kind}.html") if lang=="ar" else (ROOT/"en"/f"{kind}.html")
     write(dest, page)
 
+OG_MARK = "ksa-industrial-v1"
+
 def og_key(it):
     """Hash of everything the OG card shows, so unchanged items are not re-rendered."""
     h = hashlib.sha256()
+    h.update(OG_MARK.encode())
     h.update(json.dumps([it["name"], it["nameEn"], it["price"], it.get("img")], ensure_ascii=False).encode())
     if it.get("img"):
         h.update((ROOT/"assets"/"img"/it["img"]).read_bytes())
@@ -680,7 +686,7 @@ def item_og(it):
     except Exception:
         f_brand=f_name=f_en=f_price=ImageFont.load_default()
     tx=620
-    d.text((tx,80), "رقم واحد | تأجير المعدات", font=f_brand, fill=(253,186,116))
+    d.text((tx,80), "رقم واحد | تأجير المعدات الصناعية", font=f_brand, fill=(253,186,116))
     # wrap Arabic name
     name=it["name"]
     d.text((tx,150), name, font=f_name, fill=(255,255,255))
@@ -689,7 +695,7 @@ def item_og(it):
         d.text((tx,360), f"{it['price']} SAR / day", font=f_price, fill=(249,115,22))
     else:
         d.text((tx,360), "Price on request", font=f_price, fill=(249,115,22))
-    d.text((tx,480), "Tabuk  •  0569146444", font=f_en, fill=(203,213,225))
+    d.text((tx,480), "Saudi Arabia  •  0569146444", font=f_en, fill=(203,213,225))
     im.save(out, "JPEG", quality=82, optimize=True)
     return f"{SITE}/assets/og/{it['slug']}.jpg"
 
@@ -706,7 +712,7 @@ def item_page(it, lang):
         pr = f"{it['price']} ر.س/يوم" if lang=="ar" else f"{it['price']} SAR/day"
     else:
         pr = ui["onReq"]
-    meta_desc=f"{desc} — {pr} — {('تبوك' if lang=='ar' else 'Tabuk')}"
+    meta_desc=f"{desc} — {pr} — {('للإيجار في السعودية' if lang=='ar' else 'for rent in Saudi Arabia')}"
     pfx=prefix(depth)
     root = "../" if depth==1 else "../../"
     asset = f"{pfx}assets/"
@@ -736,7 +742,7 @@ def item_page(it, lang):
     if priced:
         offer=json.dumps({"@context":"https://schema.org","@type":"Product","name":name,"description":desc,
             "image": og if it.get("img") else f"{SITE}/og.png",
-            "brand":{"@type":"Brand","name":"شركة رقم واحد لتأجير المعدات"},
+            "brand":{"@type":"Brand","name":"رقم واحد لتأجير المعدات الصناعية"},
             "offers":{"@type":"Offer","priceCurrency":"SAR","price":str(it["price"]),"valueAddedTaxIncluded":False,"url":canonical}}, ensure_ascii=False)
     extra=hreflang(lang,"item",it["slug"])+(f'<script type="application/ld+json">{offer}</script>\n' if offer else "")
     h=head(ui, title, meta_desc, canonical, depth, og_image=og, og_title=name, extra=extra)
